@@ -317,7 +317,7 @@
             flex-grow: 1;
             font-size: 16px;
         }
-        /* NEW: Input for note title editing */
+        /* Input for note title editing */
         .note-title-input {
             background: var(--bg-note);
             border: 1px solid var(--primary-accent);
@@ -555,7 +555,7 @@
             width: 150px;
         }
         
-        /* NEW: Tab Close Button */
+        /* Tab Close Button */
         .tab-close-btn {
             width: 20px;
             height: 20px;
@@ -573,7 +573,7 @@
             opacity: 1;
         }
 
-        /* NEW: + Button styles (No circle) */
+        /* + Button styles (No circle) */
         #new-tab-btn {
             width: 40px;
             height: 40px;
@@ -608,10 +608,10 @@
         </div>
     </div>
     
-    <!-- NEW: Tab Bar (Hidden by default) -->
+    <!-- Tab Bar (Hidden by default) -->
     <div id="tab-hover-trigger"></div>
     <div id="tab-bar-container">
-        <!-- NEW: + Button is now INSIDE the tab list -->
+        <!-- + Button is now INSIDE the tab list -->
         <div id="tab-list">
             <!-- Tabs will be rendered here by JS -->
             <button id="new-tab-btn" title="New Canvas">+</button>
@@ -668,7 +668,7 @@
                 </div>
             </div>
             
-            <!-- NEW: Tabs Toggle -->
+            <!-- Tabs Toggle -->
             <div class="setting-group">
                 <h3>Enable Tabs</h3>
                 <div class="theme-switch-container">
@@ -725,8 +725,45 @@
             // --- 3. Tab & Data Structure ---
             let canvases = []; // This holds ALL data
             let currentCanvasId = null;
+            const STORAGE_KEY = 'infinityCanvasData'; // Key for localStorage
+            
+            // --- 4. Persistence Functions ---
+            
+            function saveAllData() {
+                try {
+                    // Make sure the current canvas state is saved before stringifying everything
+                    saveCurrentCanvasState();
+                    const dataToSave = JSON.stringify(canvases);
+                    localStorage.setItem(STORAGE_KEY, dataToSave);
+                } catch (error) {
+                    console.error("Error saving data to localStorage:", error);
+                }
+            }
 
-            // --- 4. Helper Functions ---
+            function loadAllData() {
+                try {
+                    const savedData = localStorage.getItem(STORAGE_KEY);
+                    if (savedData) {
+                        const parsedData = JSON.parse(savedData);
+                        if (Array.isArray(parsedData) && parsedData.length > 0) {
+                            canvases = parsedData;
+                            // Ensure panX/panY are numbers and handle missing defaults
+                            canvases.forEach(canvas => {
+                                if (typeof canvas.panX !== 'number') canvas.panX = -window.innerWidth * 0.5;
+                                if (typeof canvas.panY !== 'number') canvas.panY = -window.innerHeight * 0.5;
+                            });
+                            return true;
+                        }
+                    }
+                } catch (error) {
+                    console.error("Error loading or parsing data from localStorage. Starting fresh.", error);
+                    // Clear corrupted data
+                    localStorage.removeItem(STORAGE_KEY);
+                }
+                return false;
+            }
+
+            // --- 5. Helper Functions ---
             
             function getTranslate(element) {
                 const x = parseFloat(element.style.getPropertyValue('--x')) || 0;
@@ -743,7 +780,18 @@
                 return canvases.find(c => c.id === currentCanvasId);
             }
 
-            // --- 5. Initial Setup ---
+            // --- 6. Initial Setup & Event Listeners ---
+
+            // Load saved data or start fresh
+            if (!loadAllData()) {
+                // Initial setup for the first-time user
+                addNewCanvas(); 
+            } else {
+                // Data loaded successfully, load the first canvas
+                currentCanvasId = canvases[0].id;
+                loadCanvas(currentCanvasId, { skipSave: true });
+            }
+
 
             const isDarkModePreferred = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
             if (isDarkModePreferred) {
@@ -761,8 +809,6 @@
             tabsToggleInput.checked = true;
 
 
-            // --- 6. UI and Settings Event Listeners ---
-            
             settingsToggleBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 const isOpen = settingsPanel.classList.toggle('open');
@@ -776,6 +822,7 @@
             });
             
             document.addEventListener('click', (e) => {
+                // Close settings panel
                 if (settingsPanel.classList.contains('open') && 
                     !settingsPanel.contains(e.target) && 
                     e.target !== settingsToggleBtn && 
@@ -785,34 +832,36 @@
                     settingsLabel.style.visibility = 'hidden';
                 }
 
+                // Close priority menu
                 const openPriorityMenu = document.querySelector('.priority-menu.open');
                 if (openPriorityMenu && !openPriorityMenu.contains(e.target) && !e.target.closest('.priority-toggle-btn')) {
                     openPriorityMenu.classList.remove('open');
                 }
             });
 
-            themeToggleInput.addEventListener('change', () => {
-                document.body.classList.toggle('theme-dark', !themeToggleInput.checked);
-                document.body.classList.toggle('theme-light', themeToggleInput.checked);
-            });
-
+            themeToggleInput.addEventListener('change', saveAllData); // Save setting
             priorityToggleInput.addEventListener('change', () => {
                 viewport.classList.toggle('priority-hidden', !priorityToggleInput.checked);
+                saveAllData(); // Save setting
             });
             
             tabsToggleInput.addEventListener('change', () => {
                 document.body.classList.toggle('tabs-disabled', !tabsToggleInput.checked);
+                saveAllData(); // Save setting
             });
             
             colorSelect.addEventListener('change', (e) => {
                 const [colorVar, rgbVar] = e.target.value.split(':');
                 setAccent(colorVar, rgbVar);
+                saveAllData(); // Save setting
             });
             
             function updateCanvasSize() {
+                // Set the virtual canvas size (e.g., 2x the viewport)
                 content.style.width = `${window.innerWidth * 2}px`;
                 content.style.height = `${window.innerHeight * 2}px`;
                 
+                // Set initial pan position if it hasn't been set yet (only for brand new canvases)
                 const canvas = getCurrentCanvas();
                 if (canvas && canvas.panX === null) {
                     const initialX = -window.innerWidth * 0.5;
@@ -821,6 +870,7 @@
                     content.style.setProperty('--y', `${initialY}px`);
                     canvas.panX = initialX;
                     canvas.panY = initialY;
+                    saveAllData();
                 }
             }
 
@@ -844,9 +894,13 @@
                 isPanning = true;
                 viewport.classList.add('panning');
                 
-                const canvas = getCurrentCanvas();
                 panStartX = e.clientX;
                 panStartY = e.clientY;
+                
+                // Capture current pan position before starting to move
+                const currentTransform = getTranslate(content);
+                startTranslateX = currentTransform.x;
+                startTranslateY = currentTransform.y;
             });
             
             document.addEventListener('mousemove', (e) => {
@@ -857,10 +911,11 @@
                     const dx = e.clientX - panStartX;
                     const dy = e.clientY - panStartY;
                     
-                    let newLeft = canvas.panX + dx;
-                    let newTop = canvas.panY + dy;
+                    let newLeft = startTranslateX + dx;
+                    let newTop = startTranslateY + dy;
                     
                     const viewW = viewport.offsetWidth, viewH = viewport.offsetHeight;
+                    // Define boundaries to keep the canvas centered or slightly movable
                     const maxMoveX = viewW * 0.5, minMoveX = -viewW + maxMoveX; 
                     const maxMoveY = viewH * 0.5, minMoveY = -viewH + maxMoveY; 
                     
@@ -883,6 +938,7 @@
                         const finalTransform = getTranslate(content);
                         canvas.panX = finalTransform.x;
                         canvas.panY = finalTransform.y;
+                        saveAllData(); // Save new pan position
                     }
                 }
             });
@@ -906,7 +962,7 @@
                     tabNameEl.textContent = canvas.name;
                     tabEl.appendChild(tabNameEl);
 
-                    // NEW: Add close button
+                    // Add close button
                     const closeBtn = document.createElement('div');
                     closeBtn.className = 'tab-close-btn';
                     closeBtn.innerHTML = '&times;';
@@ -935,7 +991,6 @@
                 });
             }
             
-            // NEW: Close Canvas Logic
             function closeCanvas(canvasId) {
                 const index = canvases.findIndex(c => c.id === canvasId);
                 if (index === -1) return;
@@ -957,6 +1012,7 @@
                 else {
                     renderTabBar();
                 }
+                saveAllData(); // Save changes after closing a canvas
             }
             
             function enableTabRename(tabEl, tabNameEl, canvas) {
@@ -982,6 +1038,7 @@
                     }
                     tabNameEl.style.display = 'block';
                     if (closeBtn) closeBtn.style.display = 'block'; // Show close btn again
+                    saveAllData(); // Save after renaming
                 };
                 
                 input.addEventListener('blur', saveRename);
@@ -994,11 +1051,11 @@
                 });
             }
 
-            function loadCanvas(canvasId) {
+            function loadCanvas(canvasId, options = {}) {
                 if (currentCanvasId === canvasId) return; 
 
-                if (currentCanvasId) {
-                    saveCurrentCanvasState();
+                if (currentCanvasId && !options.skipSave) {
+                    saveCurrentCanvasState(); // Save old canvas state
                 }
                 
                 content.style.opacity = 0;
@@ -1014,6 +1071,7 @@
                     content.style.setProperty('--y', `${canvas.panY}px`);
                     viewport.style.backgroundPosition = `${canvas.panX}px ${canvas.panY}px`;
                     
+                    // Render all notes for the new canvas
                     canvas.notes.forEach(noteData => renderNote(noteData));
                     
                     renderTabBar();
@@ -1033,6 +1091,7 @@
                 };
                 canvases.push(newCanvas);
                 loadCanvas(newId);
+                saveAllData(); // Save after adding a new canvas
             }
             
             function saveCurrentCanvasState() {
@@ -1043,6 +1102,7 @@
                 canvas.panX = panState.x;
                 canvas.panY = panState.y;
                 
+                // Clear old notes and rebuild from rendered DOM elements
                 canvas.notes = []; 
                 document.querySelectorAll('.note').forEach(noteEl => {
                     const noteTransform = getTranslate(noteEl);
@@ -1069,8 +1129,18 @@
                 const noteSizes = { medium: { width: '300px', height: '200px' } };
                 const { width, height } = noteSizes[size];
 
-                const posX = (window.innerWidth / 2) - 150 - canvas.panX;
-                const posY = (window.innerHeight / 2) - 100 - canvas.panY;
+                // Calculate position based on current pan to place the note in the center of the viewport
+                const viewportCenter = {
+                    x: (window.innerWidth / 2),
+                    y: (window.innerHeight / 2)
+                };
+                
+                const noteOffsetX = parseFloat(width) / 2;
+                const noteOffsetY = parseFloat(height) / 2;
+
+                const posX = viewportCenter.x - noteOffsetX - canvas.panX;
+                const posY = viewportCenter.y - noteOffsetY - canvas.panY;
+
                 
                 const noteData = {
                     id: crypto.randomUUID(),
@@ -1086,6 +1156,7 @@
                 
                 canvas.notes.push(noteData);
                 renderNote(noteData);
+                saveAllData(); // Save after creating a note
             }
 
             function renderNote(noteData) {
@@ -1143,7 +1214,7 @@
                     return currentCanvas.notes.find(n => n.id === noteData.id);
                 }
 
-                // NEW: Title editing (replaces contentEditable)
+                // Title editing (replaces contentEditable)
                 title.addEventListener('dblclick', (e) => {
                     e.stopPropagation();
                     const data = getNoteData();
@@ -1156,7 +1227,10 @@
                     autoResizeNote(note, contentTextarea);
                     const data = getNoteData();
                     if(data) data.content = contentTextarea.value; // Save to data
+                    saveAllData(); // Save content change
                 });
+
+                contentTextarea.addEventListener('blur', saveAllData); // Save content change on blur
                 
                 // Collapse note
                 collapseToggle.addEventListener('click', (e) => {
@@ -1164,6 +1238,7 @@
                     note.classList.toggle('collapsed');
                     const data = getNoteData();
                     if(data) data.isCollapsed = note.classList.contains('collapsed'); // Save to data
+                    saveAllData(); // Save collapse state
                 });
 
                 // Priority Menu Toggle
@@ -1184,6 +1259,7 @@
                         const data = getNoteData();
                         if(data) data.priority = newPriority; // Save to data
                         priorityMenu.classList.remove('open');
+                        saveAllData(); // Save priority change
                     }
                 });
 
@@ -1191,7 +1267,7 @@
                 // Mouse Down (Start Drag or Resize)
                 note.addEventListener('mousedown', (e) => {
                     e.stopPropagation();
-                    // NEW: Prevent drag if clicking title input
+                    // Prevent drag if clicking title input or priority toggle
                     if (e.target.closest('.priority-toggle-btn') || e.target.classList.contains('note-title-input')) {
                         return;
                     }
@@ -1226,7 +1302,7 @@
                 // Mouse Move (Check for Resize Hover)
                 note.addEventListener('mousemove', (e) => {
                     if (action) return;
-                    // NEW: Don't show resize cursor if title is being edited
+                    // Don't show resize cursor if title is being edited
                     if (note.querySelector('.note-title-input')) {
                         note.style.cursor = 'default';
                         resizeEdge = null;
@@ -1242,6 +1318,7 @@
                         if (header.contains(e.target)) header.style.cursor = 'move';
                         return;
                     }
+                    // Check for resize edges
                     if (y < resizeBorderWidth) { note.style.cursor = 'n-resize'; resizeEdge = 'top'; }
                     else if (y > resizeBorderWidth && y > note.offsetHeight - resizeBorderWidth) { note.style.cursor = 's-resize'; resizeEdge = 'bottom'; }
                     else if (x < resizeBorderWidth) { note.style.cursor = 'w-resize'; resizeEdge = 'left'; }
@@ -1258,7 +1335,7 @@
                 });
             }
 
-            // --- 10. Global Mouse Handlers (Now saves to data on mouseup) ---
+            // --- 10. Global Mouse Handlers (Saves to data on mouseup) ---
 
             document.addEventListener('mousemove', (e) => {
                 if (!activeElement || action === 'pan') return;
@@ -1272,6 +1349,7 @@
                     activeElement.style.setProperty('--x', `${newX}px`);
                     activeElement.style.setProperty('--y', `${newY}px`);
                     
+                    // Visual drag effect
                     const speedX = e.clientX - startX, speedY = e.clientY - startY;
                     const speedScale = 0.6;
                     const xOffset = -speedX * speedScale, yOffset = -speedY * speedScale;
@@ -1323,6 +1401,7 @@
                             noteData.y = finalTransform.y;
                             noteData.width = activeElement.style.width;
                             noteData.height = activeElement.style.height;
+                            saveAllData(); // Save position/size after drag/resize finishes
                         }
                     }
                     
@@ -1335,7 +1414,7 @@
 
             // --- 11. Helper Functions (Auto-Resize and Title) ---
             
-            // NEW: Function to handle note title rename
+            // Function to handle note title rename
             function enableNoteTitleRename(note, titleEl, noteData) {
                 titleEl.style.display = 'none';
                 const input = document.createElement('input');
@@ -1356,6 +1435,7 @@
                         header.removeChild(input);
                     }
                     titleEl.style.display = 'block';
+                    saveAllData(); // Save after renaming
                 };
                 
                 input.addEventListener('blur', saveRename);
@@ -1389,7 +1469,8 @@
 
                 const noteData = canvas.notes.find(n => n.id === note.dataset.id);
 
-                if (titleText === 'New Note' || titleText === '') {
+                // Only auto-update the title if it's the default "New Note" or currently empty
+                if (titleText === 'New Note' || titleText === '' || (noteData && noteData.title === 'New Note')) {
                     const contentText = contentEl.value.trim();
                     if (contentText.length > 0) {
                         titleEl.textContent = contentText.substring(0, 15) + (contentText.length > 15 ? '...' : '');
@@ -1405,7 +1486,6 @@
             newTabBtn.addEventListener('click', addNewCanvas);
             
             updateCanvasSize();
-            addNewCanvas(); // Start with one canvas
             
             window.addEventListener('resize', () => {
                 updateCanvasSize();
@@ -1414,6 +1494,9 @@
                     viewport.style.backgroundPosition = `${canvas.panX}px ${canvas.panY}px`;
                 }
             });
+            
+            // Initial render of the active canvas
+            loadCanvas(currentCanvasId, { skipSave: true });
         });
     </script>
 </body>
