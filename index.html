@@ -3,1229 +3,1418 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AK Tutoring Co.</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <title>Infinity Canvas</title>
+    
+    <!-- Load Raleway Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;600;800&display=swap" rel="stylesheet">
+    
     <style>
-        html {
-            height: 100%;
+        /* --- 1. CSS Variables for Theming (More Muted Colors) --- */
+        :root {
+            /* Theme Color Palette (Muted, Deep Tones) */
+            --theme-sage: #5e736e; /* Muted Green */
+            --theme-sage-rgb: 94, 115, 110;
+
+            --theme-slate-blue: #5b6770; /* Muted Slate Blue */
+            --theme-slate-blue-rgb: 91, 103, 112;
+
+            --theme-dusty-rose: #8f727c; /* Muted Rose/Mauve */
+            --theme-dusty-rose-rgb: 143, 114, 124;
+
+            --theme-ochre: #8b795e; /* Muted Ochre/Brown */
+            --theme-ochre-rgb: 139, 121, 94;
+
+            --theme-deep-taupe: #706861; /* Deep Taupe */
+            --theme-deep-taupe-rgb: 112, 104, 97;
+
+            /* Priority Colors */
+            --priority-high: #b74c4c;
+            --priority-medium: #b78a4c;
+            --priority-low: #4c8fb7;
+            
+            /* Default Theme Color (Applied by JS) */
+            --primary-accent: var(--theme-sage);
+            --primary-accent-rgb: var(--theme-sage-rgb);
+            
+            /* Core Background Colors */
+            --bg-dark: #121212;
+            --bg-canvas: #222222;
+            --bg-note: #333333;
+            --bg-header: #444444;
+            --text-color: #f1f1f1;
+            
+            /* Font Setup */
+            --font-main: 'Raleway', sans-serif;
+            --font-weight-thin: 300;
+            --font-weight-bold: 600;
         }
-        body {
-            height: 100%;
-            font-family: 'Inter', sans-serif;
-            background-color: #0f172a;
-            color: #e2e8f0;
-            line-height: 1.6;
-            transition: background-color 0.3s ease, color 0.3s ease;
-        }
-        body.light-mode {
-            background-color: #e2e8f0;
-            color: #1e293b;
-        }
-        body.modal-open {
-            overflow: hidden;
-        }
-        .glassy-nav {
-            backdrop-filter: blur(16px) saturate(180%);
-            -webkit-backdrop-filter: blur(16px) saturate(180%);
-            background-color: rgba(17, 24, 39, 0.75);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.125);
-            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
-            transition: background-color 0.3s ease, border-color 0.3s ease;
-        }
-        body.light-mode .glassy-nav {
-            background-color: rgba(224, 242, 254, 0.75);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.5);
-        }
-        .content-section {
-            padding-top: 6rem;
-            display: none;
-            flex-direction: column;
-            justify-content: space-between;
-            min-height: 100vh;
-        }
-        .content-section.active {
-            display: flex;
-            animation: fadeIn 0.5s ease-in-out;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-        .container {
-            max-width: 800px;
-        }
-        .section-title {
-            position: relative;
-            display: inline-block;
-            margin-bottom: 2rem;
-            font-size: 2.5rem;
-            font-weight: 700;
-        }
-        .section-title::after {
-            content: '';
-            position: absolute;
-            left: 0;
-            bottom: -5px;
-            width: 50%;
-            height: 4px;
-            background-color: #6366f1;
-            border-radius: 9999px;
-            transition: background-color 0.3s ease;
-        }
-        body.light-mode .section-title::after {
-            background-color: #3b82f6;
-        }
-        .nav-link {
-            cursor: pointer;
-            transition: color 0.3s ease;
-        }
-        .nav-link:hover {
-            color: #9ca3af;
-        }
-        body.light-mode .nav-link:hover {
-            color: #3b82f6;
-        }
-        .section-content {
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            background: rgba(30, 41, 59, 0.5);
-            backdrop-filter: blur(10px);
-            border-radius: 1rem;
-            padding: 2rem;
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-            cursor: pointer;
-            transition: transform 0.2s ease, background 0.3s ease, border 0.3s ease;
-            max-height: 80vh;
-            overflow-y: auto;
-        }
-        body.light-mode .section-content {
-            background: rgba(255, 255, 255, 0.5);
-            border: 1px solid rgba(0, 0, 0, 0.1);
-        }
-        .section-content:hover {
-            transform: scale(1.02);
-        }
-        .section-content.no-modal:hover {
-            transform: none;
-        }
-        .resume-section .list-item {
-            display: flex;
-            margin-bottom: 0.5rem;
-        }
-        .resume-section .list-item-title {
-            font-weight: bold;
-            flex-shrink: 0;
-            min-width: 150px;
-        }
-        .contact-info a {
-            color: #9ca3af;
-            text-decoration: underline;
-        }
-        body.light-mode .contact-info a {
-            color: #1e293b;
-        }
-        .footer {
-            padding: 1rem;
-            text-align: center;
-            font-size: 0.875rem;
-            color: #94a3b8;
-        }
-        .footer a {
-            color: #6366f1;
-            text-decoration: none;
-            transition: color 0.3s ease;
-        }
-        .footer a:hover {
-            color: #3b82f6;
-        }
-        /* Modal Popup Styles */
-        .modal {
-            display: none;
-            position: fixed;
-            z-index: 100;
-            left: 0;
-            top: 0;
+
+        /* --- 2. Global Setup & Panning Viewport --- */
+        body, html {
+            margin: 0;
+            padding: 0;
             width: 100%;
             height: 100%;
-            overflow: auto;
-            background-color: rgba(0, 0, 0, 0.8);
-            backdrop-filter: blur(5px);
-            -webkit-backdrop-filter: blur(5px);
-            justify-content: center;
-            align-items: center;
+            overflow: hidden; 
+            font-family: var(--font-main); 
+            font-weight: var(--font-weight-thin); 
+            transition: background-color 0.3s;
         }
-        .modal-content-wrapper {
+
+        #canvas-viewport {
+            width: 100%;
+            height: 100%;
             position: relative;
-            margin: auto;
-            padding: 20px;
-            width: 90%;
-            max-width: 700px;
-            border-radius: 1rem;
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            cursor: grab;
         }
-        .modal-content {
-            background-color: #1e293b;
-            color: #e2e8f0;
-            border-radius: 1rem;
-            padding: 2rem;
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-            max-height: 70vh;
-            overflow-y: auto;
-        }
-        body.light-mode .modal-content {
-            background-color: #f1f5f9;
-            color: #1e293b;
-        }
-        .close-btn {
-            color: #aaa;
-            float: right;
-            font-size: 28px;
-            font-weight: bold;
-        }
-        .close-btn:hover,
-        .close-btn:focus {
-            color: white;
-            text-decoration: none;
-            cursor: pointer;
+        
+        #canvas-viewport.panning {
+            cursor: grabbing;
         }
 
-        /* Widget button styles */
-        .widget-button {
+        /* The content layer (size determined by JS) */
+        #content {
+            position: absolute;
+            transform: translate3d(var(--x, 0px), var(--y, 0px), 0);
+            will-change: transform, opacity; 
+            opacity: 1;
+            transition: opacity 0.2s ease-out;
+        }
+        
+        /* --- 3. Theme Styles (Crowded Dot Grid) --- */
+        body.theme-dark { background-color: var(--bg-dark); color: var(--text-color); }
+        body.theme-dark #canvas-viewport {
+            background-color: var(--bg-canvas);
+            background-image:
+                radial-gradient(circle at 10px 10px, #666 1px, transparent 1px),
+                radial-gradient(circle at 35px 40px, #666 1px, transparent 1px),
+                radial-gradient(circle at 15px 55px, #666 1px, transparent 1px),
+                radial-gradient(circle at 20px 30px, #777 2px, transparent 2px),
+                radial-gradient(circle at 50px 15px, #777 2px, transparent 2px),
+                radial-gradient(circle at 45px 45px, #888 3px, transparent 3px);
+            background-size: 60px 60px; /* Base tile size */
+        }
+
+        /* Light Theme */
+        body.theme-light { background-color: #f0f0f0; color: #111; }
+        body.theme-light #canvas-viewport {
+            background-color: #fff;
+            background-image:
+                radial-gradient(circle at 10px 10px, #ddd 1px, transparent 1px),
+                radial-gradient(circle at 35px 40px, #ddd 1px, transparent 1px),
+                radial-gradient(circle at 15px 55px, #ddd 1px, transparent 1px),
+                radial-gradient(circle at 20px 30px, #ccc 2px, transparent 2px),
+                radial-gradient(circle at 50px 15px, #ccc 2px, transparent 2px),
+                radial-gradient(circle at 45px 45px, #bbb 3px, transparent 3px);
+            background-size: 60px 60px; /* Base tile size */
+        }
+        
+        .note {
+            background: var(--bg-note);
+            border: 1px solid #555;
+            color: var(--text-color);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+            transform: translate3d(var(--x, 0px), var(--y, 0px), 0);
+            will-change: transform, height, opacity;
+            transition: box-shadow 0.2s ease-out, height 0.3s, opacity 0.2s; 
+        }
+        .note-header {
+            background: var(--bg-header);
+            border-bottom: 3px solid var(--primary-accent);
+        }
+        .note-content {
+            background: var(--bg-note);
+            color: var(--text-color);
+            transition: height 0.3s; 
+        }
+
+        /* --- 4. UI Controls (Sleek, Aesthetic, Translucent) --- */
+        .ui-container, .ui-top-right {
             position: fixed;
-            bottom: 1.5rem;
-            width: 5rem;
-            height: 5rem;
+            z-index: 1000;
             display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 9999px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
-            cursor: pointer;
-            z-index: 90;
-            transition: transform 0.3s ease, background-color 0.3s ease;
+            align-items: flex-start;
+            gap: 10px;
+            opacity: 0.8; 
+            transition: opacity 0.2s;
         }
-        .widget-button:hover {
-            transform: scale(1.1);
-        }
-        #kamath-ai-button {
-            right: 1.5rem;
-            background-color: #6366f1;
-        }
-        body.light-mode #kamath-ai-button {
-            background-color: #3b82f6;
-        }
-        #promo-code-button {
-            left: 1.5rem;
-            background-color: #22c55e;
-        }
-        body.light-mode #promo-code-button {
-            background-color: #16a34a;
-        }
+        
+        .ui-container:hover, .ui-top-right:hover { opacity: 1; }
 
-        /* Widget pop-up styles */
-        .widget-pop-up {
-            position: fixed;
-            bottom: 1.5rem;
-            width: calc(100% - 3rem);
-            max-width: 28rem;
-            background-color: #1e293b;
-            border-radius: 1rem;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
-            z-index: 95;
-            transform: translateY(150%);
+        .ui-container { top: 20px; left: 20px; flex-direction: column; }
+        
+        .ui-top-right {
+            top: 20px;
+            right: 20px;
+            flex-direction: row-reverse; 
+            align-items: center;
+        }
+        
+        #settings-label {
+            font-weight: var(--font-weight-thin);
+            font-size: 18px;
+            color: var(--text-color);
+            white-space: nowrap;
             opacity: 0;
             visibility: hidden;
-            transition: transform 0.4s ease, opacity 0.4s ease, visibility 0.4s ease;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+
+        button {
+            border: none;
+            border-radius: 8px;
+            padding: 10px 15px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: var(--font-weight-bold);
+            transition: transform 0.1s, opacity 0.1s, box-shadow 0.2s, background-color 0.2s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        button:hover { 
+            opacity: 1; 
+            transform: translateY(-1px) scale(1.02); 
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        #create-note-btn { background: #111; color: #fff; }
+        #settings-toggle { padding: 8px 10px; background: var(--bg-header); color: var(--text-color); font-size: 20px; line-height: 1; }
+        
+        /* Animations */
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+
+        #settings-toggle.spinning { animation: spin 1s ease-out; } 
+        #create-note-btn.pulsing { animation: pulse 0.5s ease-out; }
+        
+        /* --- 5. Settings Panel (Slide-down position) --- */
+        #settings-panel {
+            position: absolute; 
+            top: 50px; 
+            right: 0;
+            width: 160px; 
+            background: var(--bg-note); 
+            z-index: 999;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            transform: translateY(-10px); 
+            transition: opacity 0.3s ease-out, transform 0.3s ease-out; 
+            padding: 15px;
+            border-radius: 8px;
+            display: block; 
+            border: 1px solid #555;
+            opacity: 0;
+            pointer-events: none; 
+        }
+        #settings-panel.open {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
+        }
+
+        .setting-group {
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #555;
+        }
+        .setting-group:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        .setting-group h3 {
+            font-size: 15px;
+            font-weight: var(--font-weight-bold);
+            margin-top: 0;
+            margin-bottom: 10px;
+            color: var(--text-color);
+        }
+        
+        /* Shared Toggle Switch Styling */
+        .theme-switch-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .theme-switch {
+            position: relative;
+            display: inline-block;
+            width: 48px;
+            height: 24px;
+        }
+        .theme-switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #666;
+            transition: 0.4s;
+            border-radius: 24px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: #fff;
+            transition: 0.4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider { background-color: var(--primary-accent); }
+        input:checked + .slider:before { transform: translateX(24px); }
+        
+        /* Accent Color Dropdown */
+        #accent-color-select {
+            width: 100%;
+            padding: 5px;
+            border-radius: 4px;
+            border: 1px solid #555;
+            background: var(--bg-header);
+            color: var(--text-color);
+            font-size: 14px;
+            font-family: var(--font-main);
+        }
+
+        /* --- 6. Note Styling --- */
+        .note {
+            position: absolute;
+            border-radius: 12px;
             display: flex;
             flex-direction: column;
-            padding: 1.5rem;
+            overflow: hidden; 
+            min-width: 150px;
+            min-height: 100px;
+            cursor: default; 
         }
-        body.light-mode .widget-pop-up {
-            background-color: #f1f5f9;
-            border: 1px solid rgba(0, 0, 0, 0.1);
+        
+        .note:focus-within { 
+            animation: none;
+            opacity: 0.9;
+            box-shadow: 0 0 10px 4px rgba(var(--primary-accent-rgb), 0.3), 0 4px 12px rgba(0,0,0,0.4);
         }
-        .widget-pop-up.active {
-            transform: translateY(0);
-            opacity: 1;
-            visibility: visible;
-        }
-        #kamath-ai-widget {
-            right: 1.5rem;
-        }
-        #promo-code-widget {
-            left: 1.5rem;
-        }
-        .widget-header {
+        .note.is-dragging { z-index: 998; animation: none; opacity: 1; }
+
+        .note-header {
+            padding: 8px 12px;
+            cursor: move;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding-bottom: 1rem;
-            border-bottom: 1px solid #334155;
-            margin-bottom: 1rem;
-        }
-        body.light-mode .widget-header {
-            border-color: #cbd5e1;
-        }
-        .chat-message-box {
-            background-color: #334155;
-            border-radius: 0.75rem;
-            padding: 1rem;
-            margin-bottom: 1rem;
-            color: #e2e8f0;
-        }
-        body.light-mode .chat-message-box {
-            background-color: #e2e8f0;
-            color: #1e293b;
-        }
-        .faq-button {
-            background-color: #1e293b;
-            border: 1px solid #334155;
-            padding: 0.75rem 1rem;
-            border-radius: 9999px;
-            cursor: pointer;
-            transition: background-color 0.2s ease, transform 0.2s ease;
-            color: #94a3b8;
-        }
-        body.light-mode .faq-button {
-            background-color: #cbd5e1;
-            border: 1px solid #94a3b8;
-            color: #1e293b;
-        }
-        .faq-button:hover {
-            background-color: #334155;
-            transform: scale(1.02);
-        }
-        body.light-mode .faq-button:hover {
-            background-color: #b9c1cb;
-        }
-        .try-again-button {
-            background-color: #6366f1;
-            color: white;
-            padding: 0.75rem 1.5rem;
-            border-radius: 0.5rem;
-            cursor: pointer;
-            margin-top: 1rem;
-            text-align: center;
-        }
-        body.light-mode .try-again-button {
-            background-color: #3b82f6;
-        }
-        .widget-content-area input, .widget-content-area select {
-            color: black;
         }
 
-        .option-label {
-            display: block;
-            background: #334155;
-            border-radius: 0.5rem;
-            padding: 0.75rem 1rem;
-            margin-bottom: 0.5rem;
-            cursor: pointer;
-            transition: background-color 0.2s ease;
+        .note-title {
+            font-weight: var(--font-weight-bold);
+            outline: none;
+            padding: 2px 4px;
+            border-radius: 3px;
+            flex-grow: 1;
+            font-size: 16px;
         }
-        .option-label:hover {
-            background: #475569;
-        }
-        body.light-mode .option-label {
-            background: #cbd5e1;
-            color: #1e293b;
-        }
-        body.light-mode .option-label:hover {
-            background: #94a3b8;
-        }
-        .option-input:checked + .option-label {
-            background: #6366f1;
-            color: white;
-        }
-        body.light-mode .option-input:checked + .option-label {
-            background: #3b82f6;
-            color: white;
+        /* NEW: Input for note title editing */
+        .note-title-input {
+            background: var(--bg-note);
+            border: 1px solid var(--primary-accent);
+            color: var(--text-color);
+            font-family: var(--font-main);
+            font-weight: var(--font-weight-bold);
+            font-size: 16px;
+            padding: 2px 4px;
+            border-radius: 3px;
+            flex-grow: 1;
+            margin-right: 5px;
+            outline: none;
         }
 
-        .resume-content {
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            background: rgba(30, 41, 59, 0.5);
-            backdrop-filter: blur(10px);
-            border-radius: 1rem;
-            padding: 2rem;
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-            max-height: 80vh;
-            overflow-y: auto;
-            display: none;
-        }
-        body.light-mode .resume-content {
-            background: rgba(255, 255, 255, 0.5);
-            border: 1px solid rgba(0, 0, 0, 0.1);
-        }
-        .resume-content.active {
-            display: block;
-        }
-    </style>
-</head>
-<body class="bg-gray-900 text-gray-200">
 
-    <!-- Navigation Bar -->
-    <nav class="fixed top-0 left-0 w-full z-50 py-4 px-8 glassy-nav">
-        <div class="container mx-auto flex justify-between items-center">
-            <a href="#" class="text-xl font-bold nav-link" data-tab="home">AK Tutoring Co.</a>
-            <!-- Main navigation links always visible -->
-            <div class="flex space-x-8 items-center">
-                <a href="#" class="nav-link" data-tab="home">Home</a>
-                <a href="#" class="nav-link" data-tab="about">About</a>
-                <a href="#" class="nav-link" data-tab="resume">Tutor Resumes</a>
-                <a href="#" class="nav-link" data-tab="pricing">Pricing</a>
-                <a href="#" class="nav-link" data-tab="contact">Contact Us</a>
-                <button id="mode-toggle" class="nav-link focus:outline-none">
-                    <svg id="moon-icon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
-                    </svg>
-                    <svg id="sun-icon" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
-                    </svg>
-                </button>
-            </div>
-        </div>
-    </nav>
-
-    <!-- Content Sections -->
-    <div id="content-container" class="container mx-auto px-4 mt-16">
-
-        <!-- Home Section -->
-        <section id="home" class="content-section flex items-center justify-center active">
-            <div class="section-content w-full">
-                <h1 class="text-4xl md:text-5xl font-extrabold mb-4">Welcome to AK Tutoring Co.</h1>
-                <p class="text-lg md:text-xl text-gray-400">
-                    Every child has unique potential waiting to be unlocked. My mission is to provide personalized, one-on-one tutoring that goes beyond the standard classroom pace, helping each student build a strong foundation, strengthen school concepts, and explore new topics.
-                </p>
-            </div>
-            <footer class="footer">
-                <p>&copy; AK Tutoring LLC, All rights reserved to Aditya Kamath.</p>
-                <p><a href="#" class="terms-link">Terms and Conditions</a></p>
-            </footer>
-        </section>
-
-        <!-- About Section -->
-        <section id="about" class="content-section flex items-center justify-center">
-            <div class="section-content w-full">
-                <h2 class="section-title text-gray-100">My Philosophy: Unlocking Individual Potential</h2>
-                <p class="text-lg text-gray-300">
-                    In today's classrooms, a one-size-fits-all approach can often hold students back. I believe in providing an individualized and diverse learning experience tailored to each student's personal needs. I currently offer tutoring in **Reading** and **Math**, but special inquiries can be made.
-                </p>
-                <p class="mt-4 text-lg text-gray-300">
-                    Unlike the "medium learning speed" of traditional schools, private tutoring allows for a custom pace. This one-on-one attention can significantly strengthen concepts taught in class and provide the opportunity for more learning than what is regularly taught. My goal is to empower students to reach their full potential and build a lifelong love for learning.
-                </p>
-            </div>
-            <footer class="footer">
-                <p>&copy; AK Tutoring LLC, All rights reserved to Aditya Kamath.</p>
-                <p><a href="#" class="terms-link">Terms and Conditions</a></p>
-            </footer>
-        </section>
-
-        <!-- Tutor Resumes Section -->
-        <section id="resume" class="content-section flex items-center justify-center">
-            <div id="resume-section-content" class="section-content w-full resume-section no-modal">
-                <h2 class="section-title text-gray-100">Tutor Resumes</h2>
-                
-                <!-- Dropdown Menu -->
-                <div class="flex flex-col md:flex-row items-center justify-center gap-4 mb-8">
-                    <label for="tutor-select" class="text-lg font-medium text-gray-300">Select a tutor:</label>
-                    <select id="tutor-select" onchange="showResume()" class="py-2 px-4 border border-gray-700 bg-gray-800 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 text-gray-100">
-                        <option value="" selected disabled>-- Choose a Tutor --</option>
-                        <option value="adi">Adi Kamath (Head Tutor)</option>
-                        <option value="sandeep">Sandeep Kurma Tutor</option>
-                        <option value="krishna">Krishna Natarajan Tutor</option>
-                    </select>
-                </div>
-                
-                <!-- Resume Containers -->
-                <div id="resume-container">
-                    <!-- Adi Kamath (Head Tutor) Resume -->
-                    <div id="resume-adi" class="resume-content hidden p-6 md:p-8 rounded-xl bg-gray-800 border border-gray-700 transition-all duration-300 text-gray-200">
-                        <h2 class="text-3xl font-semibold mb-4 text-gray-100">Adi Kamath (Head Tutor)</h2>
-                        <div class="text-lg text-gray-300">
-                            <hr class="my-4 border-gray-700" />
-                            <p class="font-bold text-lg mb-2">Extracurricular Skills:</p>
-                            <ul class="list-disc list-inside space-y-2 pl-4">
-                                <li>Experienced piano player (classes for 5 years)</li>
-                                <li>Intermediate chess player (5 years)</li>
-                                <li>Advanced basketball player (4 years)</li>
-                                <li>Semester-long course on Engineering and Design Modeling, passed with 95/100 and certification, with proficient understanding of LdCAD, and Whitebox</li>
-                                <li>Semester-long course on Media Production, passed with a 98/100 and certification, with proficient understanding of Adobe Photoshop, Adobe After Effects, WeVideo and Capcut</li>
-                                <li>Owns a growing and successful YouTube channel with 600+ subscribers.</li>
-                            </ul>
-                            <hr class="my-4 border-gray-700" />
-                            <p class="font-bold text-lg mb-2">Academic Skills:</p>
-                            <ul class="list-disc list-inside space-y-2 pl-4">
-                                <li>4.0 GPA overall</li>
-                                <li>A+ Grade in Algebra, Geometry, Geology, English/Vocab, American History, Computer Science, and Chemistry (All at 8th grade or below level).</li>
-                            </ul>
-                            <hr class="my-4 border-gray-700" />
-                            <p class="font-bold text-lg mb-2">Availability:</p>
-                            <p>Free for most timings, can have some issues if colliding with personal classes.</p>
-                            <hr class="my-4 border-gray-700" />
-                            <p class="font-bold text-lg mb-2">Restrictions:</p>
-                            <ul class="list-disc list-inside space-y-2 pl-4">
-                                <li><strong>Age:</strong> Only able to do tutor people 13 and under</li>
-                                <li><strong>Location:</strong> Only able to do jobs in surrounding area</li>
-                                <li><strong>Language:</strong> Only proficiently speaks two languages (American English and Konkani)</li>
-                            </ul>
-                        </div>
-                    </div>
-
-                    <!-- Sandeep Kurma Resume -->
-                    <div id="resume-sandeep" class="resume-content hidden p-6 md:p-8 rounded-xl bg-gray-800 border border-gray-700 transition-all duration-300 text-gray-200">
-                        <h2 class="text-3xl font-semibold mb-4 text-gray-100">Sandeep Kurma</h2>
-                        
-                        <div class="mb-6">
-                            <h3 class="text-xl font-bold text-gray-100 border-b-2 border-blue-400 pb-1 mb-2">Academic Skills</h3>
-                            <ul class="list-disc list-inside space-y-1 text-gray-300">
-                                <li>3.98 GPA overall, with A grades in Algebra, Geometry, Geology, English/Vocabulary, American History, Computer Science, and Chemistry (all 8th grade or below)</li>
-                                <li>Communication and critical thinking skills developed through tutoring and group projects</li>
-                                <li>Able to break down complex subjects into easy-to-understand lessons</li>
-                                <li>Helps students set goals and master study techniques</li>
-                            </ul>
-                        </div>
-                        
-                        <div class="mb-6">
-                            <h3 class="text-xl font-bold text-gray-100 border-b-2 border-blue-400 pb-1 mb-2">Extracurricular Skills</h3>
-                            <ul class="list-disc list-inside space-y-1 text-gray-300">
-                                <li>Practical problem-solving in graph theory, quadratic equations, and coordinate geometry</li>
-                                <li>Prepared answer keys and quizzes for peers, focusing on exam practice</li>
-                            </ul>
-                        </div>
-                        
-                        <div class="mb-6">
-                            <h3 class="text-xl font-bold text-gray-100 border-b-2 border-blue-400 pb-1 mb-2">Availability</h3>
-                            <ul class="list-disc list-inside space-y-1 text-gray-300">
-                                <li>Free most days and times</li>
-                                <li>Can tutor students 13 and under</li>
-                                <li>Willing to tutor in the surrounding local area</li>
-                                <li>English only</li>
-                            </ul>
-                        </div>
-                    </div>
-
-                    <!-- Krishna Natarajan Resume -->
-                    <div id="resume-krishna" class="resume-content hidden p-6 md:p-8 rounded-xl bg-gray-800 border border-gray-700 transition-all duration-300 text-gray-200">
-                        <h2 class="text-3xl font-semibold mb-4 text-gray-100">Krishna Natarajan</h2>
-                        <div class="mb-4 text-gray-300">
-                            <p>Age: 12 years</p>
-                            <p>7th grader at Evergreen Middle School</p>
-                            <p>Motivated and well-rounded student with strong academic performance and diverse extracurricular achievements in music, robotics, athletics, and language studies.</p>
-                        </div>
-                        
-                        <div class="mb-6">
-                            <h3 class="text-xl font-bold text-gray-100 border-b-2 border-blue-400 pb-1 mb-2">Why I want to tutor</h3>
-                            <p class="text-gray-300">I want to help students in the community not only excel academically but also enjoy learning.</p>
-                        </div>
-                        
-                        <div class="mb-6">
-                            <h3 class="text-xl font-bold text-gray-100 border-b-2 border-blue-400 pb-1 mb-2">Academic Skills</h3>
-                            <ul class="list-disc list-inside space-y-1 text-gray-300">
-                                <li>QUEST (gifted) program student at Evergreen Middle School</li>
-                                <li>4.0 GPA overall</li>
-                                <li>Won short story competitions organized by Future Scholar</li>
-                                <li>Placed on the podium at Math is Cool competitions</li>
-                            </ul>
-                        </div>
-                        
-                        <div class="mb-6">
-                            <h3 class="text-xl font-bold text-gray-100 border-b-2 border-blue-400 pb-1 mb-2">Extracurricular Skills</h3>
-                            <ul class="list-disc list-inside space-y-1 text-gray-300">
-                                <li>Four years of hands-on robotics experience, advanced to state level in VEX IQ Robotics</li>
-                                <li>Intermediate Carnatic violist (3 1/2 years)</li>
-                                <li>Western cello player and pianist (3 years each)</li>
-                                <li>Active hockey player (competitive experience)</li>
-                                <li>Brown belt in Taekwondo</li>
-                            </ul>
-                        </div>
-                        
-                        <div class="mb-6">
-                            <h3 class="text-xl font-bold text-gray-100 border-b-2 border-blue-400 pb-1 mb-2">Availability</h3>
-                            <ul class="list-disc list-inside space-y-1 text-gray-300">
-                                <li>Generally available after school and weekends; may have scheduling conflicts with personal classes</li>
-                            </ul>
-                        </div>
-                        
-                        <div class="mb-6">
-                            <h3 class="text-xl font-bold text-gray-100 border-b-2 border-blue-400 pb-1 mb-2">Restrictions</h3>
-                            <ul class="list-disc list-inside space-y-1 text-gray-300">
-                                <li>Age: Tutoring ages 12 and under recommended</li>
-                                <li>Location: Available for opportunities within the local area</li>
-                                <li>Language: Proficient in American English; can understand well but only somewhat speak Tamil</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <footer class="footer">
-                <p>&copy; AK Tutoring LLC, All rights reserved to Aditya Kamath.</p>
-                <p><a href="#" class="terms-link">Terms and Conditions</a></p>
-            </footer>
-        </section>
-
-        <!-- Pricing Section -->
-        <section id="pricing" class="content-section flex items-center justify-center">
-            <div class="section-content w-full">
-                <h2 class="section-title text-gray-100">Pricing</h2>
-                <p class="text-lg text-gray-300">
-                    My standard tutoring rate is **$20 per hour**. The first trial lesson is always free.
-                </p>
-                <p class="mt-4 text-lg text-gray-300">
-                    However, this can be subject to change based on special circumstances, such as a student's specific needs, the complexity of the subject, or travel distance. I can discuss a custom rate during our initial consultation to ensure it works for everyone.
-                </p>
-            </div>
-            <footer class="footer">
-                <p>&copy; AK Tutoring LLC, All rights reserved to Aditya Kamath.</p>
-                <p><a href="#" class="terms-link">Terms and Conditions</a></p>
-            </footer>
-        </section>
-
-        <!-- Contact Us Section -->
-        <section id="contact" class="content-section flex items-center justify-center">
-            <div class="section-content w-full contact-info">
-                <h2 class="section-title text-gray-100">Contact Us</h2>
-                <p class="text-lg text-gray-300">
-                    Requests for tutoring can take up to 72 hours to be responded to.
-                </p>
-                <p class="text-lg text-gray-300 mt-4">
-                    To Contact for Business Inquiries:
-                </p>
-                <div class="mt-4 text-gray-300">
-                    <p class="font-bold">Emails:</p>
-                    <ul class="list-disc list-inside pl-4">
-                        <li><a href="mailto:business.adikamath@gmail.com">business.adikamath@gmail.com</a> for business</li>
-                        <li><a href="mailto:adikamath14@outlook.com">adikamath14@outlook.com</a> (personal)</li>
-                        <li><a href="mailto:adikamath14@gmail.com">adikamath14@gmail.com</a> (personal)</li>
-                    </ul>
-                </div>
-                <div class="mt-4 text-gray-300">
-                    <p class="font-bold">Phone:</p>
-                    <ul class="list-disc list-inside pl-4">
-                        <li>+1-425-283-3244 (Personal)</li>
-                        <li>+1-408-365-4726 (Parents)</li>
-                        <li>+1-858-523-8465 (Parents)</li>
-                    </ul>
-                    </ul>
-                </div>
-            </div>
-            <footer class="footer">
-                <p>&copy; AK Tutoring LLC, All rights reserved to Aditya Kamath.</p>
-                <p><a href="#" class="terms-link">Terms and Conditions</a></p>
-            </footer>
-        </section>
-    </div>
-
-    <!-- General Text Modal -->
-    <div id="text-modal" class="modal">
-        <div class="modal-content-wrapper">
-            <span class="close-btn">&times;</span>
-            <div id="modal-content-area" class="modal-content">
-                <!-- Content will be injected here dynamically -->
-            </div>
-        </div>
-    </div>
-
-    <!-- Quiz Modal -->
-    <div id="quiz-modal" class="modal">
-        <div class="modal-content-wrapper">
-            <span class="close-btn">&times;</span>
-            <div id="quiz-modal-content" class="modal-content">
-                <!-- Quiz content will be injected here dynamically -->
-            </div>
-        </div>
-    </div>
-
-    <!-- KamathAI Widget Button -->
-    <button id="kamath-ai-button" class="widget-button">
-        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-gemini">
-            <path d="M12 2L2 12L12 22L22 12L12 2Z" fill="currentColor" stroke="none" />
-            <path d="M12 2L12 12L22 12" />
-        </svg>
-    </button>
-
-    <!-- Promo Code Widget Button -->
-    <button id="promo-code-button" class="widget-button">
-        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-gift">
-            <polyline points="20 12 20 22 4 22 4 12" />
-            <rect x="2" y="7" width="20" height="5" />
-            <line x1="12" y1="22" x2="12" y2="7" />
-            <path d="M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7z" />
-            <path d="M12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z" />
-        </svg>
-    </button>
-
-    <!-- KamathAI Widget -->
-    <div id="kamath-ai-widget" class="widget-pop-up">
-        <div class="widget-header">
-            <h3 class="text-xl font-bold">KamathAI</h3>
-            <div class="flex items-center space-x-2">
-                <button id="kamath-ai-back" class="hidden text-sm text-gray-400">Back</button>
-                <button id="kamath-ai-close" class="text-xl text-gray-400">&times;</button>
-            </div>
-        </div>
-        <div id="kamath-ai-content" class="flex flex-col flex-grow widget-content-area">
-            <div id="initial-ai-content" class="flex flex-col flex-grow">
-                <div class="chat-message-box">
-                    Hello! I'm KamathAI. I can answer your questions about AK Tutoring Co.
-                </div>
-                <div id="faq-list" class="flex-grow overflow-y-auto space-y-2 p-2 rounded-lg">
-                    <h4 class="font-semibold text-sm mb-2 text-gray-400">Popular Questions:</h4>
-                    <button class="faq-button w-full text-left" data-question="pricing">What is your tutoring pricing?</button>
-                    <button class="faq-button w-full text-left" data-question="subjects">What subjects do you tutor?</button>
-                    <button class="faq-button w-full text-left" data-question="contact">How can I contact you?</button>
-                    <button class="faq-button w-full text-left" data-question="qualifications">What are your qualifications?</button>
-                    <button class="faq-button w-full text-left" data-question="age">Is there an age limit for students?</button>
-                    <button class="faq-button w-full text-left" data-question="availability">What are your tutoring hours?</button>
-                </div>
-            </div>
-            <div id="dynamic-ai-content" class="hidden"></div>
-        </div>
-    </div>
-
-    <!-- Promo Code Widget -->
-    <div id="promo-code-widget" class="widget-pop-up">
-        <div class="widget-header">
-            <h3 class="text-xl font-bold">Promo Codes</h3>
-            <button id="promo-code-close" class="text-xl text-gray-400">&times;</button>
-        </div>
-        <div id="promo-code-content" class="flex flex-col flex-grow widget-content-area">
-            <div id="promo-code-input-area">
-                <div class="chat-message-box">
-                    Welcome! Enter your 6-digit promo code below.
-                </div>
-                <div id="promo-code-box" class="flex gap-2 items-center">
-                    <input type="text" id="promo-code-input" maxlength="6" class="flex-grow w-full text-black px-4 py-2 border rounded-md" placeholder="Enter code here..." oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '')">
-                    <button id="promo-code-submit" class="bg-blue-500 text-white px-4 py-2 rounded-md">Submit</button>
-                </div>
-            </div>
-            <div id="promo-code-dynamic-content" class="hidden"></div>
-        </div>
-    </div>
-
-    <script>
-        const navLinks = document.querySelectorAll('.nav-link');
-        const contentSections = document.querySelectorAll('.content-section');
-        const sectionContents = document.querySelectorAll('.section-content');
-        const modeToggle = document.getElementById('mode-toggle');
-        const moonIcon = document.getElementById('moon-icon');
-        const sunIcon = document.getElementById('sun-icon');
-        const textModal = document.getElementById('text-modal');
-        const textModalContentArea = document.getElementById('modal-content-area');
-        const closeBtns = document.querySelectorAll('.close-btn');
-        const termsLinks = document.querySelectorAll('.terms-link');
-        const quizModal = document.getElementById('quiz-modal');
-        const quizModalContent = document.getElementById('quiz-modal-content');
-
-        // --- Tab switching logic ---
-        function showTab(tabId) {
-            contentSections.forEach(section => {
-                if (section.id === tabId) {
-                    section.classList.add('active');
-                    section.style.display = 'flex';
-                } else {
-                    section.classList.remove('active');
-                    section.style.display = 'none';
-                }
-            });
-        }
-
-        navLinks.forEach(link => {
-            link.addEventListener('click', function(e) {
-                e.preventDefault();
-                const tabId = this.getAttribute('data-tab');
-                showTab(tabId);
-            });
-        });
-
-        // --- Light/Dark mode toggle ---
-        modeToggle.addEventListener('click', () => {
-            document.body.classList.toggle('light-mode');
-            moonIcon.classList.toggle('hidden');
-            sunIcon.classList.toggle('hidden');
-        });
-
-        // --- General Modal Popup Logic ---
-        const termsAndConditionsContent = `
-            <h2 class="section-title text-gray-100">Terms and Conditions</h2>
-            <p class="text-lg text-gray-300 mb-4">
-                Welcome to AK Tutoring Co. By engaging my tutoring services, you agree to the following terms and conditions. These terms are designed to ensure a smooth and productive tutoring experience for all parties involved.
-            </p>
-            <p class="text-lg text-gray-300 mb-4">
-                **Tutoring Services:** I, Aditya Kamath, will provide one-on-one tutoring sessions in the subjects agreed upon during our initial consultation. While I strive to help every student reach their academic potential, I do not guarantee specific grades or outcomes. Tutoring is a collaborative process that requires active participation from the student.
-            </p>
-            <p class="text-lg text-gray-300 mb-4">
-                **Payment:** Payment for services is due within 24 hours of receiving a bill for the completed session. If payment is not received within this timeframe, a late fee of **$5** will be applied to the outstanding balance.
-            </p>
-            <p class="text-lg text-gray-300 mb-4">
-                **Cancellations:** If you need to cancel a scheduled session, please notify me at least 24 hours in advance. Cancellations made with less than 24 hours' notice may be subject to a cancellation fee equivalent to the full session rate.
-            </p>
-            <p class="text-lg text-gray-300 mb-4">
-                **Confidentiality:** All personal and academic information shared during tutoring sessions will be kept confidential. I will not share any student information with third parties without express permission from a parent or legal guardian.
-            </p>
-            <p class="text-lg text-gray-300">
-                **Liability:** I am not responsible for any personal injury or property damage that may occur during in-person tutoring sessions. By agreeing to these terms, you release me from any and all liability for such incidents.
-            </p>
-        `;
-
-        sectionContents.forEach(content => {
-            content.addEventListener('click', function(e) {
-                if (this.classList.contains('no-modal')) {
-                    return;
-                }
-                e.stopPropagation();
-                const clonedContent = this.cloneNode(true);
-                clonedContent.classList.remove('cursor-pointer', 'hover:scale-102');
-                clonedContent.style.transform = 'none';
-
-                const footer = clonedContent.querySelector('.footer');
-                if (footer) {
-                    footer.remove();
-                }
-
-                textModalContentArea.innerHTML = '';
-                textModalContentArea.appendChild(clonedContent);
-                textModal.style.display = 'flex';
-                document.body.classList.add('modal-open');
-            });
-        });
-
-        termsLinks.forEach(link => {
-            link.addEventListener('click', function(e) {
-                e.preventDefault();
-                e.stopPropagation();
-                textModalContentArea.innerHTML = termsAndConditionsContent;
-                textModal.style.display = 'flex';
-                document.body.classList.add('modal-open');
-            });
-        });
-
-        closeBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                btn.closest('.modal').style.display = 'none';
-                document.body.classList.remove('modal-open');
-            });
-        });
-
-        window.addEventListener('click', (event) => {
-            if (event.target === textModal) {
-                textModal.style.display = 'none';
-                document.body.classList.remove('modal-open');
-            }
-            if (event.target === quizModal) {
-                quizModal.style.display = 'none';
-                document.body.classList.remove('modal-open');
-            }
-        });
-
-        showTab('home');
-
-        // --- KamathAI Widget Logic ---
-        const kamathAiButton = document.getElementById('kamath-ai-button');
-        const kamathAiWidget = document.getElementById('kamath-ai-widget');
-        const kamathAiClose = document.getElementById('kamath-ai-close');
-        const kamathAiBack = document.getElementById('kamath-ai-back');
-        const faqButtons = document.querySelectorAll('.faq-button');
-        const initialAiContent = document.getElementById('initial-ai-content');
-        const dynamicAiContent = document.getElementById('dynamic-ai-content');
-
-        const faqs = {
-            "pricing": "My standard tutoring rate is $20 per hour. The first trial lesson is always free.",
-            "subjects": "I currently tutor in Reading and Math, but special inquiries can be made for other subjects.",
-            "contact": "You can find my contact information on the Contact Us page, including my emails and phone numbers.",
-            "qualifications": "I have a 4.0 GPA and have taken various courses. You can see my full resume on the Tutor Resume tab.",
-            "age": "Yes, I am only able to tutor students who are 13 and under.",
-            "availability": "I am generally free for most timings. Please contact me to discuss specific availability."
-        };
-
-        kamathAiButton.addEventListener('click', () => {
-            kamathAiWidget.classList.toggle('active');
-        });
-        kamathAiClose.addEventListener('click', () => {
-            kamathAiWidget.classList.remove('active');
-            showInitialAiContent();
-        });
-
-        faqButtons.forEach(button => {
-            button.addEventListener('click', () => {
-                const question = button.dataset.question;
-                const answer = faqs[question];
-                dynamicAiContent.innerHTML = `
-                    <div class="chat-message-box">
-                        <h4 class="font-bold">Q: ${button.textContent}</h4>
-                        <p class="mt-2">A: ${answer}</p>
-                    </div>
-                `;
-                initialAiContent.classList.add('hidden');
-                dynamicAiContent.classList.remove('hidden');
-                kamathAiBack.classList.remove('hidden');
-            });
-        });
-
-        kamathAiBack.addEventListener('click', () => {
-            showInitialAiContent();
-        });
-
-        function showInitialAiContent() {
-            dynamicAiContent.innerHTML = '';
-            dynamicAiContent.classList.add('hidden');
-            initialAiContent.classList.remove('hidden');
-            kamathAiBack.classList.add('hidden');
-        }
-
-        // --- Promo Code Widget Logic ---
-        const promoCodeButton = document.getElementById('promo-code-button');
-        const promoCodeWidget = document.getElementById('promo-code-widget');
-        const promoCodeClose = document.getElementById('promo-code-close');
-        const promoCodeInput = document.getElementById('promo-code-input');
-        const promoCodeSubmit = document.getElementById('promo-code-submit');
-        const promoCodeInputArea = document.getElementById('promo-code-input-area');
-        const promoCodeDynamicContent = document.getElementById('promo-code-dynamic-content');
-
-        // Helper function to shuffle an array
-        function shuffleArray(array) {
-            for (let i = array.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [array[i], array[j]] = [array[j], array[i]];
-            }
-            return array;
-        }
-
-        const mathQuizQuestions = [
-            {
-                q: "If $3x + 5 = 20$, what is the value of $x$?",
-                correctAnswer: "5",
-                options: ["5", "15", "4", "7", "3"]
-            },
-            {
-                q: "A triangle has a base of $12$ cm and a height of $8$ cm. What is its area?",
-                correctAnswer: "48 cm^2",
-                options: ["48 cm^2", "96 cm^2", "20 cm^2", "40 cm^2", "36 cm^2"]
-            },
-            {
-                q: "What is $25\%$ of $80$?",
-                correctAnswer: "20",
-                options: ["20", "200", "25", "4", "10"]
-            },
-            {
-                q: "What is the equivalent decimal of the fraction $3/8$?",
-                correctAnswer: "0.375",
-                options: ["0.375", "0.38", "0.25", "0.625", "0.75"]
-            },
-            {
-                q: "Simplify the expression: $(2^3)^2$.",
-                correctAnswer: "64",
-                options: ["64", "12", "8", "32", "16"]
-            },
-            {
-                q: "A car travels at an average speed of $50$ mph. How long will it take to travel $125$ miles?",
-                correctAnswer: "2.5 hours",
-                options: ["2.5 hours", "2 hours", "1.5 hours", "3 hours", "2.25 hours"]
-            },
-            {
-                q: "A rectangle has a length of $10$ meters and a width of $6$ meters. What is its perimeter?",
-                correctAnswer: "32 meters",
-                options: ["32 meters", "60 meters", "16 meters", "22 meters", "36 meters"]
-            },
-            {
-                q: "If $5y - 8 = 17$, what is the value of $y$?",
-                correctAnswer: "5",
-                options: ["5", "25", "3", "4", "6"]
-            },
-            {
-                q: "What is $1/4 + 1/2$?",
-                correctAnswer: "3/4",
-                options: ["3/4", "2/6", "1/8", "1/6", "2/4"]
-            },
-            {
-                q: "What is the next number in the sequence: $2, 4, 8, 16, ...$?",
-                correctAnswer: "32",
-                options: ["32", "20", "18", "24", "64"]
-            },
-            {
-                q: "Solve for $z$: $4z - 1 = 15$.",
-                correctAnswer: "4",
-                options: ["4", "16", "3", "5", "6"]
-            },
-            {
-                q: "What is the area of a circle with a radius of $5$ cm? Use $\pi \approx 3.14$.",
-                correctAnswer: "78.5 cm^2",
-                options: ["78.5 cm^2", "31.4 cm^2", "15.7 cm^2", "25 cm^2", "10 cm^2"]
-            },
-            {
-                q: "A store offers a $10\%$ discount. If an item is originally priced at $50, what is the new price?",
-                correctAnswer: "45",
-                options: ["45", "40", "5", "55", "30"]
-            },
-            {
-                q: "What is the greatest common divisor of $18$ and $24$?",
-                correctAnswer: "6",
-                options: ["6", "3", "12", "18", "2"]
-            },
-            {
-                q: "If a train travels at $60$ mph, how far does it travel in $30$ minutes?",
-                correctAnswer: "30 miles",
-                options: ["30 miles", "60 miles", "120 miles", "1.2 miles", "1.5 miles"]
-            },
-            {
-                q: "What is the volume of a cube with a side length of $4$ cm?",
-                correctAnswer: "64 cm^3",
-                options: ["64 cm^3", "16 cm^3", "48 cm^3", "32 cm^3", "12 cm^3"]
-            },
-            {
-                q: "If a number is multiplied by $3$ and then $5$ is subtracted, the result is $19$. What is the number?",
-                correctAnswer: "8",
-                options: ["8", "12", "6", "5", "9"]
-            },
-            {
-                q: "What is the square root of $144$?",
-                correctAnswer: "12",
-                options: ["12", "14.4", "72", "14", "16"]
-            },
-            {
-                q: "A recipe calls for $2$ cups of flour for every $3$ cups of sugar. If you use $6$ cups of flour, how much sugar do you need?",
-                correctAnswer: "9 cups",
-                options: ["9 cups", "18 cups", "6 cups", "3 cups", "12 cups"]
-            },
-            {
-                q: "Solve for $a$: $12 / a = 3$.",
-                correctAnswer: "4",
-                options: ["4", "36", "15", "9", "3"]
-            }
-        ];
-
-        let userAnswers = {};
-        let currentQuestionIndex = 0;
-
-        promoCodeButton.addEventListener('click', () => {
-            promoCodeWidget.classList.toggle('active');
-        });
-        promoCodeClose.addEventListener('click', () => {
-            promoCodeWidget.classList.remove('active');
-            showInitialPromoContent();
-        });
-
-        promoCodeSubmit.addEventListener('click', () => {
-            const code = promoCodeInput.value.toUpperCase();
-            if (code === 'TRIALS') {
-                showModalMessage('Congrats!', 'You have won a free trial class.', 'Please screenshot this page and add it to your inquiry when you ask for a tutor.');
-            } else if (code === 'PENCIL') {
-                showTutorEntryForm();
-            } else {
-                showModalMessage('Invalid Promo Code', 'The code you entered is not valid. Please try again.', '');
-            }
-        });
-
-        function showTutorEntryForm() {
-            promoCodeInputArea.classList.add('hidden');
-            promoCodeDynamicContent.classList.remove('hidden');
-            promoCodeDynamicContent.innerHTML = `
-                <div class="chat-message-box">
-                    <h4 class="font-bold">Tutor Application</h4>
-                    <form id="tutor-entry-form" class="space-y-4 mt-4">
-                        <div>
-                            <label for="name-input" class="block text-gray-300">Your Full Name:</label>
-                            <input type="text" id="name-input" class="w-full text-black px-4 py-2 border rounded-md" required>
-                        </div>
-                        <div>
-                            <label for="grade-input" class="block text-gray-300">Current Grade Level (e.g., 7):</label>
-                            <input type="number" id="grade-input" class="w-full text-black px-4 py-2 border rounded-md" min="1" max="12" required>
-                        </div>
-                        <button type="submit" class="bg-indigo-500 text-white px-6 py-2 rounded-lg w-full">Continue</button>
-                    </form>
-                </div>
-            `;
-            document.getElementById('tutor-entry-form').addEventListener('submit', handleTutorEntry);
-        }
-
-        function handleTutorEntry(e) {
-            e.preventDefault();
-            const name = document.getElementById('name-input').value.toLowerCase();
-            const grade = parseInt(document.getElementById('grade-input').value);
-
-            if (name === 'bob') {
-                showModalMessage('Sorry', 'You cannot be a tutor.');
-            } else if (grade < 7) {
-                showModalMessage('Sorry', 'You are too young to be a tutor.', 'You must be in 7th grade or higher to apply.');
-            } else {
-                startMathQuiz();
-            }
-        }
-
-        function startMathQuiz() {
-            userAnswers = {};
-            currentQuestionIndex = 0;
-            promoCodeWidget.classList.remove('active');
-            showQuizModal();
-        }
-
-        function showQuizModal() {
-            quizModal.style.display = 'flex';
-            document.body.classList.add('modal-open');
-            renderQuestion();
-        }
-
-        function renderQuestion() {
-            if (currentQuestionIndex < mathQuizQuestions.length) {
-                const q = mathQuizQuestions[currentQuestionIndex];
-                const buttonText = currentQuestionIndex === mathQuizQuestions.length - 1 ? 'Submit Answers' : 'Next';
-                const prevButtonHtml = currentQuestionIndex > 0 ? `<button id="quiz-prev-btn" class="bg-gray-500 text-white px-6 py-2 rounded-lg flex-grow">Previous</button>` : `<div class="flex-grow"></div>`;
-
-                // Shuffle options for each question
-                const shuffledOptions = shuffleArray([...q.options]);
-
-                let optionsHtml = '';
-                shuffledOptions.forEach((option, index) => {
-                    const isChecked = userAnswers[currentQuestionIndex] === option;
-                    optionsHtml += `
-                        <div>
-                            <input type="radio" id="option-${index}" name="quiz-option" value="${option}" class="hidden option-input" ${isChecked ? 'checked' : ''}>
-                            <label for="option-${index}" class="option-label">${option}</label>
-                        </div>
-                    `;
-                });
-
-                quizModalContent.innerHTML = `
-                    <div class="text-center mb-4">
-                        <h4 class="font-bold text-lg text-white">Tutor Qualification Test (8th Grade Math)</h4>
-                        <p class="text-sm text-gray-400">Question ${currentQuestionIndex + 1} of ${mathQuizQuestions.length}</p>
-                    </div>
-                    <form id="quiz-form" class="space-y-4">
-                        <div class="p-4 bg-gray-800 rounded-lg">
-                            <label class="block text-gray-300 mb-2">${q.q}</label>
-                            ${optionsHtml}
-                        </div>
-                        <div class="flex justify-between gap-4">
-                            ${prevButtonHtml}
-                            <button type="submit" id="quiz-next-btn" class="bg-indigo-500 text-white px-6 py-2 rounded-lg flex-grow">
-                                ${buttonText}
-                            </button>
-                        </div>
-                    </form>
-                `;
-
-                const form = document.getElementById('quiz-form');
-                form.addEventListener('submit', handleNextQuestion);
-                
-                if (currentQuestionIndex > 0) {
-                    document.getElementById('quiz-prev-btn').addEventListener('click', handlePreviousQuestion);
-                }
-            }
-        }
-
-        function handleNextQuestion(e) {
-            e.preventDefault();
-            const selectedOption = document.querySelector('input[name="quiz-option"]:checked');
-            if (selectedOption) {
-                userAnswers[currentQuestionIndex] = selectedOption.value;
-                if (currentQuestionIndex === mathQuizQuestions.length - 1) {
-                    submitQuiz();
-                } else {
-                    currentQuestionIndex++;
-                    renderQuestion();
-                }
-            }
-        }
-
-        function handlePreviousQuestion(e) {
-            e.preventDefault();
-            const selectedOption = document.querySelector('input[name="quiz-option"]:checked');
-            if (selectedOption) {
-                userAnswers[currentQuestionIndex] = selectedOption.value;
-            }
-            currentQuestionIndex--;
-            renderQuestion();
-        }
-
-        function submitQuiz() {
-            let score = 0;
-            mathQuizQuestions.forEach((q, index) => {
-                if (userAnswers[index] === q.correctAnswer) {
-                    score++;
-                }
-            });
-            showQuizResult(score);
+        .note-body { position: relative; }
+        .note-content {
+            width: 100%;
+            height: 100px; 
+            border: none;
+            outline: none;
+            padding: 12px;
+            font-size: 15px;
+            line-height: 1.6;
+            box-sizing: border-box; 
+            resize: none; 
+            background: transparent;
+            color: inherit;
+            overflow: hidden; 
+            font-family: var(--font-main);
+            font-weight: var(--font-weight-thin);
         }
         
-        function showQuizResult(score) {
-            let resultMessage = '';
-            let subtitle = '';
+        /* --- 7. Priority UI Styles --- */
 
-            if (score >= 18) {
-                resultMessage = `Congratulations! You got ${score} out of ${mathQuizQuestions.length} right.`;
-                subtitle = 'You are qualified to teach 8th grade and under.';
-            } else if (score >= 16) {
-                resultMessage = `Great Job! You got ${score} out of ${mathQuizQuestions.length} right.`;
-                subtitle = 'You are qualified to teach 7th grade and under.';
-            } else if (score >= 12) {
-                resultMessage = `Good Effort! You got ${score} out of ${mathQuizQuestions.length} right.`;
-                subtitle = 'You are qualified to teach 6th grade and under.';
-            } else {
-                resultMessage = `Sorry! You got ${score} out of ${mathQuizQuestions.length} right.`;
-                subtitle = 'You did not qualify to be a tutor at this time.';
+        .priority-hidden .note-priority-ui {
+            display: none !important;
+        }
+
+        .note-controls {
+            display: flex;
+            align-items: center;
+            flex-shrink: 0; /* Prevent controls from wrapping */
+        }
+        
+        .note-priority {
+            font-size: 12px;
+            font-weight: var(--font-weight-bold);
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-left: 10px;
+            color: #fff;
+            background-color: #555; /* Default / None */
+            display: none; /* Hidden by default */
+        }
+        .note-priority[data-priority="High"],
+        .note-priority[data-priority="Medium"],
+        .note-priority[data-priority="Low"] {
+            display: inline-block;
+        }
+        .note-priority[data-priority="High"] { background-color: var(--priority-high); }
+        .note-priority[data-priority="Medium"] { background-color: var(--priority-medium); }
+        .note-priority[data-priority="Low"] { background-color: var(--priority-low); }
+
+        .priority-dropdown-container {
+            position: relative; /* For menu positioning */
+        }
+
+        .priority-toggle-btn {
+            width: 18px;
+            height: 18px;
+            margin-left: 8px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            align-items: center;
+            padding: 3px 0;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+            border-radius: 4px;
+        }
+        .priority-toggle-btn:hover { opacity: 1; background-color: rgba(255,255,255,0.1); }
+        .priority-toggle-btn span {
+            width: 4px;
+            height: 4px;
+            background-color: var(--text-color);
+            border-radius: 50%;
+        }
+
+        .priority-menu {
+            position: absolute;
+            top: 100%; 
+            right: 0;
+            margin-top: 5px;
+            width: 100px;
+            background: var(--bg-note);
+            border: 1px solid #555;
+            border-radius: 6px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            z-index: 10;
+            overflow: hidden;
+            display: none; /* Toggled by JS */
+        }
+        .priority-menu.open { display: block; }
+        .priority-menu-item {
+            padding: 8px 15px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: var(--font-weight-thin);
+            color: var(--text-color);
+        }
+        .priority-menu-item:hover {
+            background-color: var(--primary-accent);
+            color: #fff;
+        }
+        
+        .collapse-toggle {
+            width: 18px;
+            height: 18px;
+            border: 2px solid var(--primary-accent);
+            border-radius: 50%;
+            margin-left: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s;
+        }
+        
+        .note.collapsed .collapse-toggle { background-color: var(--primary-accent); }
+        .note.collapsed { height: auto !important; min-height: 0; }
+        .note.collapsed .note-body { display: none; }
+        
+        /* --- 8. Tab Bar Styles --- */
+        
+        #tab-hover-trigger {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 20px;
+            z-index: 1001;
+        }
+        
+        #tab-bar-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 45px;
+            background: var(--bg-dark);
+            border-bottom: 1px solid #555;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            z-index: 1002;
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+            box-sizing: border-box;
+            transform: translateY(-100%);
+            transition: transform 0.3s ease-out;
+            opacity: 0.95;
+        }
+        
+        #tab-hover-trigger:hover + #tab-bar-container,
+        #tab-bar-container:hover {
+            transform: translateY(0);
+        }
+        
+        body.tabs-disabled #tab-hover-trigger,
+        body.tabs-disabled #tab-bar-container {
+            display: none !important;
+        }
+
+        #tab-list {
+            display: flex;
+            align-items: center;
+            height: 100%;
+            flex-grow: 1;
+            overflow-x: auto;
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        #tab-list::-webkit-scrollbar {
+            display: none;
+        }
+
+
+        .tab-item {
+            display: flex;
+            align-items: center;
+            padding: 0 5px 0 15px; /* Less padding on right for close btn */
+            margin-top: 5px;
+            height: 40px;
+            border: 1px solid #555;
+            border-bottom: none;
+            background: var(--bg-header);
+            color: var(--text-color);
+            border-radius: 8px 8px 0 0;
+            cursor: pointer;
+            font-size: 14px;
+            margin-right: -1px;
+            opacity: 0.7;
+            transition: opacity 0.2s, background-color 0.2s;
+            position: relative;
+            max-width: 200px;
+            flex-shrink: 0;
+        }
+        .tab-item:hover {
+            opacity: 1;
+            background: var(--bg-note);
+        }
+        .tab-item.active {
+            opacity: 1;
+            background: var(--bg-canvas);
+            border-color: #555;
+            z-index: 2;
+        }
+        
+        .tab-name {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding-right: 5px;
+        }
+        
+        .tab-name-input {
+            background: var(--bg-note);
+            border: 1px solid var(--primary-accent);
+            color: var(--text-color);
+            font-family: var(--font-main);
+            font-size: 14px;
+            padding: 2px 4px;
+            border-radius: 3px;
+            width: 150px;
+        }
+        
+        /* NEW: Tab Close Button */
+        .tab-close-btn {
+            width: 20px;
+            height: 20px;
+            margin-left: 5px;
+            font-size: 18px;
+            line-height: 20px;
+            text-align: center;
+            border-radius: 50%;
+            opacity: 0.7;
+            transition: background-color 0.2s, opacity 0.2s;
+            flex-shrink: 0;
+        }
+        .tab-close-btn:hover {
+            background-color: rgba(255,255,255,0.2);
+            opacity: 1;
+        }
+
+        /* NEW: + Button styles (No circle) */
+        #new-tab-btn {
+            width: 40px;
+            height: 40px;
+            margin-top: 5px;
+            padding: 0;
+            font-size: 24px;
+            font-weight: var(--font-weight-thin);
+            border-radius: 8px; /* Remove circle */
+            background: transparent; /* Remove background */
+            color: var(--text-color);
+            flex-shrink: 0;
+            margin-left: 10px;
+            line-height: 1;
+            opacity: 0.7;
+            box-shadow: none; /* Remove shadow */
+        }
+        #new-tab-btn:hover {
+            background: var(--bg-header); /* Add hover effect */
+            opacity: 1;
+            transform: translateY(0) scale(1); /* Disable base button hover */
+            box-shadow: none;
+        }
+        
+    </style>
+
+</head>
+<body class="theme-dark">
+
+    <div id="canvas-viewport">
+        <!-- Content size is now set by updateCanvasSize() in JS -->
+        <div id="content" style="--x: 0px; --y: 0px;"> 
+        </div>
+    </div>
+    
+    <!-- NEW: Tab Bar (Hidden by default) -->
+    <div id="tab-hover-trigger"></div>
+    <div id="tab-bar-container">
+        <!-- NEW: + Button is now INSIDE the tab list -->
+        <div id="tab-list">
+            <!-- Tabs will be rendered here by JS -->
+            <button id="new-tab-btn" title="New Canvas">+</button>
+        </div>
+    </div>
+    
+    <!-- UI Controls (Top Left) -->
+    <div class="ui-container">
+        <button id="create-note-btn">
+            <!-- Sticky Note Icon SVG -->
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3z"/><path d="M15 3v5h5"/></svg>
+            New Note
+        </button>
+    </div>
+    
+    <!-- Settings Toggle (Top Right) -->
+    <div class="ui-top-right">
+        <!-- Settings Panel is positioned absolutely inside ui-top-right -->
+        <div id="settings-panel">
+            
+            <!-- Accent Color Dropdown -->
+            <div class="setting-group">
+                <h3>Accent Color</h3>
+                <select id="accent-color-select">
+                    <option value="--theme-sage:--theme-sage-rgb" selected>Sage Green</option>
+                    <option value="--theme-slate-blue:--theme-slate-blue-rgb">Slate Blue</option>
+                    <option value="--theme-dusty-rose:--theme-dusty-rose-rgb">Dusty Rose</option>
+                    <option value="--theme-ochre:--theme-ochre-rgb">Muted Ochre</option>
+                    <option value="--theme-deep-taupe:--theme-deep-taupe-rgb">Deep Taupe</option>
+                </select>
+            </div>
+            
+            <!-- Theme Toggle -->
+            <div class="setting-group">
+                <h3>Theme Mode</h3>
+                <div class="theme-switch-container">
+                    <span>Dark / Light</span>
+                    <label class="theme-switch">
+                        <input type="checkbox" id="theme-toggle-input">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Priority Toggle -->
+            <div class="setting-group">
+                <h3>Note Priority</h3>
+                <div class="theme-switch-container">
+                    <span>Show / Hide</span>
+                    <label class="theme-switch">
+                        <input type="checkbox" id="priority-toggle-input"> <!-- Start unchecked (hidden) -->
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+            
+            <!-- NEW: Tabs Toggle -->
+            <div class="setting-group">
+                <h3>Enable Tabs</h3>
+                <div class="theme-switch-container">
+                    <span>On / Off</span>
+                    <label class="theme-switch">
+                        <input type="checkbox" id="tabs-toggle-input" checked> <!-- Start checked (enabled) -->
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+
+        </div>
+        
+        <!-- Label only visible when panel is open -->
+        <span id="settings-label">Settings</span>
+        
+        <button id="settings-toggle" title="Settings">
+            <!-- Sleek Gear Icon (SVG) -->
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09A1.65 1.65 0 0 0 15 4.6a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+    </div>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- 1. Get DOM Elements ---
+            const viewport = document.getElementById('canvas-viewport');
+            const content = document.getElementById('content');
+            const createNoteBtn = document.getElementById('create-note-btn');
+            
+            // Settings Elements
+            const settingsToggleBtn = document.getElementById('settings-toggle');
+            const settingsPanel = document.getElementById('settings-panel');
+            const settingsLabel = document.getElementById('settings-label');
+            const themeToggleInput = document.getElementById('theme-toggle-input');
+            const colorSelect = document.getElementById('accent-color-select');
+            const priorityToggleInput = document.getElementById('priority-toggle-input');
+            const tabsToggleInput = document.getElementById('tabs-toggle-input');
+            const tabList = document.getElementById('tab-list');
+            const newTabBtn = document.getElementById('new-tab-btn');
+            
+            // --- 2. State Variables ---
+            let activeElement = null; 
+            let action = null; 
+            let resizeEdge = null; 
+            const resizeBorderWidth = 20; 
+            let startX, startY, startWidth, startHeight;
+            let startTranslateX, startTranslateY;
+            let isPanning = false;
+            let panStartX = 0;
+            let panStartY = 0;
+            
+            // --- 3. Tab & Data Structure ---
+            let canvases = []; // This holds ALL data
+            let currentCanvasId = null;
+
+            // --- 4. Helper Functions ---
+            
+            function getTranslate(element) {
+                const x = parseFloat(element.style.getPropertyValue('--x')) || 0;
+                const y = parseFloat(element.style.getPropertyValue('--y')) || 0;
+                return { x, y };
+            }
+            
+            function setAccent(colorVar, rgbVar) {
+                document.documentElement.style.setProperty('--primary-accent', `var(${colorVar})`);
+                document.documentElement.style.setProperty('--primary-accent-rgb', `var(${rgbVar})`);
+            }
+            
+            function getCurrentCanvas() {
+                return canvases.find(c => c.id === currentCanvasId);
             }
 
-            const bodyText = (score >= 12)
-                ? 'Please send an email to me with a screenshot of your score to continue the process.'
-                : 'Please try again if you would like to re-apply.';
+            // --- 5. Initial Setup ---
 
-            quizModalContent.innerHTML = `
-                <div class="text-center">
-                    <h4 class="font-bold text-lg text-green-400">${resultMessage}</h4>
-                    <p class="mt-2 text-xl">${subtitle}</p>
-                    <p class="mt-4 text-sm text-gray-400">${bodyText}</p>
-                    ${score < 12 ? `<button onclick="startMathQuiz()" class="try-again-button">Try Again</button>` : `<button onclick="closeQuizModal()" class="try-again-button">Close</button>`}
-                </div>
-            `;
-        }
-
-        function showModalMessage(title, message, subtitle = '') {
-            promoCodeInputArea.classList.add('hidden');
-            promoCodeDynamicContent.classList.remove('hidden');
-            promoCodeDynamicContent.innerHTML = `
-                <div class="chat-message-box text-center">
-                    <h4 class="font-bold text-lg text-green-400">${title}</h4>
-                    <p class="mt-2 text-xl">${message}</p>
-                    ${subtitle ? `<p class="mt-4 text-sm text-gray-400">${subtitle}</p>` : ''}
-                    <button onclick="showInitialPromoContent()" class="try-again-button">Close</button>
-                </div>
-            `;
-        }
-
-        function showInitialPromoContent() {
-            promoCodeDynamicContent.innerHTML = '';
-            promoCodeDynamicContent.classList.add('hidden');
-            promoCodeInputArea.classList.remove('hidden');
-            promoCodeInput.value = '';
-        }
-
-        function closeQuizModal() {
-            quizModal.style.display = 'none';
-        }
-
-        // --- Resume Dropdown Logic ---
-        function showResume() {
-            const selectElement = document.getElementById('tutor-select');
-            const selectedValue = selectElement.value;
-            const resumeContainers = document.querySelectorAll('.resume-content');
+            const isDarkModePreferred = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (isDarkModePreferred) {
+                document.body.classList.add('theme-dark');
+                themeToggleInput.checked = false; 
+            } else {
+                document.body.classList.add('theme-light');
+                themeToggleInput.checked = true;
+            }
+            setAccent('--theme-sage', '--theme-sage-rgb'); 
             
-            // Hide all resume containers
-            resumeContainers.forEach(container => {
-                container.classList.add('hidden');
-                container.classList.remove('active');
+            viewport.classList.add('priority-hidden');
+            priorityToggleInput.checked = false;
+            
+            tabsToggleInput.checked = true;
+
+
+            // --- 6. UI and Settings Event Listeners ---
+            
+            settingsToggleBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const isOpen = settingsPanel.classList.toggle('open');
+                settingsLabel.style.opacity = isOpen ? 1 : 0;
+                settingsLabel.style.visibility = isOpen ? 'visible' : 'hidden';
+
+                settingsToggleBtn.classList.add('spinning');
+                setTimeout(() => {
+                    settingsToggleBtn.classList.remove('spinning');
+                }, 1000); 
+            });
+            
+            document.addEventListener('click', (e) => {
+                if (settingsPanel.classList.contains('open') && 
+                    !settingsPanel.contains(e.target) && 
+                    e.target !== settingsToggleBtn && 
+                    e.target !== settingsLabel) {
+                    settingsPanel.classList.remove('open');
+                    settingsLabel.style.opacity = 0;
+                    settingsLabel.style.visibility = 'hidden';
+                }
+
+                const openPriorityMenu = document.querySelector('.priority-menu.open');
+                if (openPriorityMenu && !openPriorityMenu.contains(e.target) && !e.target.closest('.priority-toggle-btn')) {
+                    openPriorityMenu.classList.remove('open');
+                }
             });
 
-            // Show the selected resume container if a value is chosen
-            if (selectedValue) {
-                const selectedResume = document.getElementById(`resume-${selectedValue}`);
-                if (selectedResume) {
-                    selectedResume.classList.remove('hidden');
-                    selectedResume.classList.add('active');
+            themeToggleInput.addEventListener('change', () => {
+                document.body.classList.toggle('theme-dark', !themeToggleInput.checked);
+                document.body.classList.toggle('theme-light', themeToggleInput.checked);
+            });
+
+            priorityToggleInput.addEventListener('change', () => {
+                viewport.classList.toggle('priority-hidden', !priorityToggleInput.checked);
+            });
+            
+            tabsToggleInput.addEventListener('change', () => {
+                document.body.classList.toggle('tabs-disabled', !tabsToggleInput.checked);
+            });
+            
+            colorSelect.addEventListener('change', (e) => {
+                const [colorVar, rgbVar] = e.target.value.split(':');
+                setAccent(colorVar, rgbVar);
+            });
+            
+            function updateCanvasSize() {
+                content.style.width = `${window.innerWidth * 2}px`;
+                content.style.height = `${window.innerHeight * 2}px`;
+                
+                const canvas = getCurrentCanvas();
+                if (canvas && canvas.panX === null) {
+                    const initialX = -window.innerWidth * 0.5;
+                    const initialY = -window.innerHeight * 0.5;
+                    content.style.setProperty('--x', `${initialX}px`);
+                    content.style.setProperty('--y', `${initialY}px`);
+                    canvas.panX = initialX;
+                    canvas.panY = initialY;
                 }
             }
-        }
+
+            createNoteBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                createNote('medium');
+                
+                createNoteBtn.classList.add('pulsing');
+                setTimeout(() => {
+                    createNoteBtn.classList.remove('pulsing');
+                }, 500);
+            });
+
+
+            // --- 7. Canvas Panning Logic ---
+            
+            viewport.addEventListener('mousedown', (e) => {
+                if (e.target.closest('.note') || e.target.closest('button') || e.target.closest('#settings-panel') || e.target.closest('#tab-bar-container')) return; 
+
+                e.preventDefault();
+                isPanning = true;
+                viewport.classList.add('panning');
+                
+                const canvas = getCurrentCanvas();
+                panStartX = e.clientX;
+                panStartY = e.clientY;
+            });
+            
+            document.addEventListener('mousemove', (e) => {
+                if (isPanning) {
+                    const canvas = getCurrentCanvas();
+                    if (!canvas) return;
+
+                    const dx = e.clientX - panStartX;
+                    const dy = e.clientY - panStartY;
+                    
+                    let newLeft = canvas.panX + dx;
+                    let newTop = canvas.panY + dy;
+                    
+                    const viewW = viewport.offsetWidth, viewH = viewport.offsetHeight;
+                    const maxMoveX = viewW * 0.5, minMoveX = -viewW + maxMoveX; 
+                    const maxMoveY = viewH * 0.5, minMoveY = -viewH + maxMoveY; 
+                    
+                    newLeft = Math.min(maxMoveX, Math.max(minMoveX, newLeft));
+                    newTop = Math.min(maxMoveY, Math.max(minMoveY, newTop));
+                    
+                    content.style.setProperty('--x', `${newLeft}px`);
+                    content.style.setProperty('--y', `${newTop}px`);
+                    viewport.style.backgroundPosition = `${newLeft}px ${newTop}px`;
+                }
+            });
+            
+            document.addEventListener('mouseup', () => {
+                if (isPanning) {
+                    isPanning = false;
+                    viewport.classList.remove('panning');
+                    
+                    const canvas = getCurrentCanvas();
+                    if (canvas) {
+                        const finalTransform = getTranslate(content);
+                        canvas.panX = finalTransform.x;
+                        canvas.panY = finalTransform.y;
+                    }
+                }
+            });
+
+            // --- 8. Tab Management Functions ---
+
+            function renderTabBar() {
+                const tabs = tabList.querySelectorAll('.tab-item');
+                tabs.forEach(tab => tab.remove()); 
+
+                canvases.forEach(canvas => {
+                    const tabEl = document.createElement('div');
+                    tabEl.className = 'tab-item';
+                    tabEl.dataset.id = canvas.id;
+                    if (canvas.id === currentCanvasId) {
+                        tabEl.classList.add('active');
+                    }
+                    
+                    const tabNameEl = document.createElement('span');
+                    tabNameEl.className = 'tab-name';
+                    tabNameEl.textContent = canvas.name;
+                    tabEl.appendChild(tabNameEl);
+
+                    // NEW: Add close button
+                    const closeBtn = document.createElement('div');
+                    closeBtn.className = 'tab-close-btn';
+                    closeBtn.innerHTML = '&times;';
+                    closeBtn.title = 'Close Canvas';
+                    
+                    closeBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        closeCanvas(canvas.id);
+                    });
+                    tabEl.appendChild(closeBtn);
+                    
+                    // Click to switch canvas
+                    tabEl.addEventListener('click', (e) => {
+                        if (e.target.tagName !== 'INPUT' && !e.target.classList.contains('tab-close-btn')) {
+                            loadCanvas(canvas.id);
+                        }
+                    });
+                    
+                    // Double-click to rename
+                    tabEl.addEventListener('dblclick', (e) => {
+                         if (e.target.classList.contains('tab-close-btn')) return;
+                        enableTabRename(tabEl, tabNameEl, canvas);
+                    });
+                    
+                    tabList.insertBefore(tabEl, newTabBtn);
+                });
+            }
+            
+            // NEW: Close Canvas Logic
+            function closeCanvas(canvasId) {
+                const index = canvases.findIndex(c => c.id === canvasId);
+                if (index === -1) return;
+
+                // Remove canvas from data
+                canvases.splice(index, 1);
+
+                // If no canvases are left, create a new one
+                if (canvases.length === 0) {
+                    addNewCanvas();
+                } 
+                // If we closed the active canvas, load a new one
+                else if (currentCanvasId === canvasId) {
+                    // Load the previous tab, or the first tab if closing the first one
+                    const newIndex = Math.max(0, index - 1);
+                    loadCanvas(canvases[newIndex].id);
+                } 
+                // If we closed an inactive tab, just re-render the bar
+                else {
+                    renderTabBar();
+                }
+            }
+            
+            function enableTabRename(tabEl, tabNameEl, canvas) {
+                tabNameEl.style.display = 'none';
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.className = 'tab-name-input';
+                input.value = canvas.name;
+                
+                // Hide close button during rename
+                const closeBtn = tabEl.querySelector('.tab-close-btn');
+                if (closeBtn) closeBtn.style.display = 'none';
+                
+                tabEl.prepend(input);
+                input.focus();
+                input.select();
+                
+                const saveRename = () => {
+                    canvas.name = input.value.trim() || 'Untitled';
+                    tabNameEl.textContent = canvas.name;
+                    if (tabEl.contains(input)) {
+                        tabEl.removeChild(input);
+                    }
+                    tabNameEl.style.display = 'block';
+                    if (closeBtn) closeBtn.style.display = 'block'; // Show close btn again
+                };
+                
+                input.addEventListener('blur', saveRename);
+                input.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') input.blur();
+                    if (e.key === 'Escape') {
+                        input.value = canvas.name; // Revert
+                        input.blur();
+                    }
+                });
+            }
+
+            function loadCanvas(canvasId) {
+                if (currentCanvasId === canvasId) return; 
+
+                if (currentCanvasId) {
+                    saveCurrentCanvasState();
+                }
+                
+                content.style.opacity = 0;
+
+                setTimeout(() => {
+                    currentCanvasId = canvasId;
+                    const canvas = getCurrentCanvas();
+                    if (!canvas) return;
+                    
+                    content.innerHTML = '';
+                    
+                    content.style.setProperty('--x', `${canvas.panX}px`);
+                    content.style.setProperty('--y', `${canvas.panY}px`);
+                    viewport.style.backgroundPosition = `${canvas.panX}px ${canvas.panY}px`;
+                    
+                    canvas.notes.forEach(noteData => renderNote(noteData));
+                    
+                    renderTabBar();
+
+                    content.style.opacity = 1;
+                }, 200); 
+            }
+            
+            function addNewCanvas() {
+                const newId = crypto.randomUUID();
+                const newCanvas = {
+                    id: newId,
+                    name: `New Canvas ${canvases.length + 1}`,
+                    notes: [],
+                    panX: -window.innerWidth * 0.5,
+                    panY: -window.innerHeight * 0.5
+                };
+                canvases.push(newCanvas);
+                loadCanvas(newId);
+            }
+            
+            function saveCurrentCanvasState() {
+                const canvas = getCurrentCanvas();
+                if (!canvas) return;
+                
+                const panState = getTranslate(content);
+                canvas.panX = panState.x;
+                canvas.panY = panState.y;
+                
+                canvas.notes = []; 
+                document.querySelectorAll('.note').forEach(noteEl => {
+                    const noteTransform = getTranslate(noteEl);
+                    canvas.notes.push({
+                        id: noteEl.dataset.id,
+                        x: noteTransform.x,
+                        y: noteTransform.y,
+                        width: noteEl.style.width,
+                        height: noteEl.style.height,
+                        title: noteEl.querySelector('.note-title').textContent,
+                        content: noteEl.querySelector('.note-content').value,
+                        priority: noteEl.querySelector('.note-priority').dataset.priority,
+                        isCollapsed: noteEl.classList.contains('collapsed')
+                    });
+                });
+            }
+
+            // --- 9. Core Note Creation & Rendering ---
+            
+            function createNote(size) {
+                const canvas = getCurrentCanvas();
+                if (!canvas) return;
+
+                const noteSizes = { medium: { width: '300px', height: '200px' } };
+                const { width, height } = noteSizes[size];
+
+                const posX = (window.innerWidth / 2) - 150 - canvas.panX;
+                const posY = (window.innerHeight / 2) - 100 - canvas.panY;
+                
+                const noteData = {
+                    id: crypto.randomUUID(),
+                    x: posX,
+                    y: posY,
+                    width: width,
+                    height: height,
+                    title: 'New Note',
+                    content: '',
+                    priority: 'None',
+                    isCollapsed: false
+                };
+                
+                canvas.notes.push(noteData);
+                renderNote(noteData);
+            }
+
+            function renderNote(noteData) {
+                const note = document.createElement('div');
+                note.className = 'note';
+                note.dataset.id = noteData.id; 
+                note.style.width = noteData.width;
+                note.style.height = noteData.height;
+                note.style.setProperty('--x', `${noteData.x}px`);
+                note.style.setProperty('--y', `${noteData.y}px`);
+                if (noteData.isCollapsed) {
+                    note.classList.add('collapsed');
+                }
+                
+                const priorityText = noteData.priority === 'None' ? '' : noteData.priority;
+
+                note.innerHTML = `
+                    <div class="note-header">
+                        <span class="note-title" spellcheck="false">${noteData.title}</span>
+                        <div class="note-controls">
+                            <span class="note-priority note-priority-ui" data-priority="${noteData.priority}">${priorityText}</span>
+                            <div class="priority-dropdown-container note-priority-ui">
+                                <div class="priority-toggle-btn">
+                                    <span></span><span></span><span></span>
+                                </div>
+                                <div class="priority-menu">
+                                    <div class="priority-menu-item" data-value="High">High</div>
+                                    <div class="priority-menu-item" data-value="Medium">Medium</div>
+                                    <div class="priority-menu-item" data-value="Low">Low</div>
+                                    <div class="priority-menu-item" data-value="None">None</div>
+                                </div>
+                            </div>
+                            <div class="collapse-toggle"></div>
+                        </div>
+                    </div>
+                    <div class="note-body">
+                        <textarea class="note-content" placeholder="Type here..." style="height: ${parseFloat(noteData.height) - 44}px;">${noteData.content}</textarea>
+                    </div>
+                `;
+
+                content.appendChild(note);
+                
+                // --- Add Listeners to the New Note ---
+                const header = note.querySelector('.note-header');
+                const title = note.querySelector('.note-title');
+                const contentTextarea = note.querySelector('.note-content');
+                const collapseToggle = note.querySelector('.collapse-toggle');
+                const priorityToggleBtn = note.querySelector('.priority-toggle-btn');
+                const priorityMenu = note.querySelector('.priority-menu');
+                const priorityDisplay = note.querySelector('.note-priority');
+                
+                const getNoteData = () => {
+                    const currentCanvas = getCurrentCanvas();
+                    if (!currentCanvas) return null;
+                    return currentCanvas.notes.find(n => n.id === noteData.id);
+                }
+
+                // NEW: Title editing (replaces contentEditable)
+                title.addEventListener('dblclick', (e) => {
+                    e.stopPropagation();
+                    const data = getNoteData();
+                    if (data) enableNoteTitleRename(note, title, data);
+                });
+
+                // Auto-update title and Auto-resize textarea on input
+                contentTextarea.addEventListener('input', () => {
+                    updateTitleFromContent(title, contentTextarea);
+                    autoResizeNote(note, contentTextarea);
+                    const data = getNoteData();
+                    if(data) data.content = contentTextarea.value; // Save to data
+                });
+                
+                // Collapse note
+                collapseToggle.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    note.classList.toggle('collapsed');
+                    const data = getNoteData();
+                    if(data) data.isCollapsed = note.classList.contains('collapsed'); // Save to data
+                });
+
+                // Priority Menu Toggle
+                priorityToggleBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    document.querySelectorAll('.priority-menu.open').forEach(menu => {
+                        if (menu !== priorityMenu) menu.classList.remove('open');
+                    });
+                    priorityMenu.classList.toggle('open');
+                });
+
+                // Set Priority
+                priorityMenu.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('priority-menu-item')) {
+                        const newPriority = e.target.getAttribute('data-value');
+                        priorityDisplay.setAttribute('data-priority', newPriority);
+                        priorityDisplay.textContent = newPriority === 'None' ? '' : newPriority;
+                        const data = getNoteData();
+                        if(data) data.priority = newPriority; // Save to data
+                        priorityMenu.classList.remove('open');
+                    }
+                });
+
+
+                // Mouse Down (Start Drag or Resize)
+                note.addEventListener('mousedown', (e) => {
+                    e.stopPropagation();
+                    // NEW: Prevent drag if clicking title input
+                    if (e.target.closest('.priority-toggle-btn') || e.target.classList.contains('note-title-input')) {
+                        return;
+                    }
+                    
+                    const currentTransform = getTranslate(note);
+                    startTranslateX = currentTransform.x;
+                    startTranslateY = currentTransform.y;
+                    
+                    // Check if clicking the title span
+                    const isTitleClick = title.contains(e.target);
+                    
+                    if (header.contains(e.target) && !isTitleClick) {
+                        e.preventDefault(); 
+                        action = 'drag';
+                        activeElement = note;
+                        startX = e.clientX;
+                        startY = e.clientY;
+                        note.classList.add('is-dragging'); 
+                    } 
+                    else if (resizeEdge && !note.classList.contains('collapsed')) {
+                        e.preventDefault(); 
+                        action = 'resize';
+                        activeElement = note;
+                        startX = e.clientX;
+                        startY = e.clientY;
+                        startWidth = note.offsetWidth;
+                        startHeight = note.offsetHeight;
+                        note.classList.add('is-dragging'); 
+                    }
+                });
+                
+                // Mouse Move (Check for Resize Hover)
+                note.addEventListener('mousemove', (e) => {
+                    if (action) return;
+                    // NEW: Don't show resize cursor if title is being edited
+                    if (note.querySelector('.note-title-input')) {
+                        note.style.cursor = 'default';
+                        resizeEdge = null;
+                        return;
+                    }
+
+                    const rect = note.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    if (note.classList.contains('collapsed')) {
+                        note.style.cursor = 'default';
+                        resizeEdge = null;
+                        if (header.contains(e.target)) header.style.cursor = 'move';
+                        return;
+                    }
+                    if (y < resizeBorderWidth) { note.style.cursor = 'n-resize'; resizeEdge = 'top'; }
+                    else if (y > resizeBorderWidth && y > note.offsetHeight - resizeBorderWidth) { note.style.cursor = 's-resize'; resizeEdge = 'bottom'; }
+                    else if (x < resizeBorderWidth) { note.style.cursor = 'w-resize'; resizeEdge = 'left'; }
+                    else if (x > resizeBorderWidth && x > note.offsetWidth - resizeBorderWidth) { note.style.cursor = 'e-resize'; resizeEdge = 'right'; }
+                    else { note.style.cursor = 'default'; resizeEdge = null; }
+                    
+                    if (header.contains(e.target) && !resizeEdge) header.style.cursor = 'move';
+                    else if (!resizeEdge) header.style.cursor = 'default';
+                });
+                
+                // Mouse leave note
+                note.addEventListener('mouseleave', () => {
+                    if (!action) { note.style.cursor = 'default'; resizeEdge = null; }
+                });
+            }
+
+            // --- 10. Global Mouse Handlers (Now saves to data on mouseup) ---
+
+            document.addEventListener('mousemove', (e) => {
+                if (!activeElement || action === 'pan') return;
+
+                const dx = e.clientX - startX;
+                const dy = e.clientY - startY;
+
+                if (action === 'drag') {
+                    const newX = startTranslateX + dx;
+                    const newY = startTranslateY + dy;
+                    activeElement.style.setProperty('--x', `${newX}px`);
+                    activeElement.style.setProperty('--y', `${newY}px`);
+                    
+                    const speedX = e.clientX - startX, speedY = e.clientY - startY;
+                    const speedScale = 0.6;
+                    const xOffset = -speedX * speedScale, yOffset = -speedY * speedScale;
+                    const clampedX = Math.min(Math.max(xOffset, -15), 15);
+                    const clampedY = Math.min(Math.max(yOffset, -15), 15);
+                    const shadowSpread = 20;
+                    const shadowColor = `rgba(var(--primary-accent-rgb), 0.7)`;
+                    activeElement.style.boxShadow = `${clampedX}px ${clampedY}px ${shadowSpread}px 10px ${shadowColor}, 0 4px 12px rgba(0,0,0,0.4)`;
+                } 
+                else if (action === 'resize') {
+                    activeElement.style.boxShadow = '0 0 20px 8px rgba(var(--primary-accent-rgb), 0.8), 0 10px 25px rgba(0,0,0,0.6)';
+                    const minWidth = 150, minHeight = 100;
+                    const noteTextarea = activeElement.querySelector('.note-content');
+
+                    if (resizeEdge === 'bottom') {
+                        let newHeight = startHeight + dy;
+                        if (newHeight < minHeight) newHeight = minHeight;
+                        activeElement.style.height = `${newHeight}px`;
+                        autoResizeNote(activeElement, noteTextarea);
+                    } else if (resizeEdge === 'right') {
+                        let newWidth = startWidth + dx;
+                        if (newWidth < minWidth) newWidth = minWidth;
+                        activeElement.style.width = `${newWidth}px`;
+                    } else if (resizeEdge === 'top') {
+                        let newHeight = startHeight - dy;
+                        let newY = startTranslateY + dy;
+                        if (newHeight < minHeight) { newHeight = minHeight; newY = startTranslateY + startHeight - minHeight; }
+                        activeElement.style.height = `${newHeight}px`;
+                        activeElement.style.setProperty('--y', `${newY}px`);
+                        autoResizeNote(activeElement, noteTextarea);
+                    } else if (resizeEdge === 'left') {
+                        let newWidth = startWidth - dx;
+                        let newX = startTranslateX + dx;
+                        if (newWidth < minWidth) { newWidth = minWidth; newX = startTranslateX + startWidth - minWidth; }
+                        activeElement.style.width = `${newWidth}px`;
+                        activeElement.style.setProperty('--x', `${newX}px`);
+                    }
+                }
+            });
+
+            document.addEventListener('mouseup', () => {
+                if (activeElement) {
+                    const canvas = getCurrentCanvas();
+                    if (canvas) {
+                        const noteData = canvas.notes.find(n => n.id === activeElement.dataset.id);
+                        if (noteData) {
+                            const finalTransform = getTranslate(activeElement);
+                            noteData.x = finalTransform.x;
+                            noteData.y = finalTransform.y;
+                            noteData.width = activeElement.style.width;
+                            noteData.height = activeElement.style.height;
+                        }
+                    }
+                    
+                    activeElement.classList.remove('is-dragging'); 
+                    activeElement.style.boxShadow = '';
+                }
+                activeElement = null;
+                action = null;
+            });
+
+            // --- 11. Helper Functions (Auto-Resize and Title) ---
+            
+            // NEW: Function to handle note title rename
+            function enableNoteTitleRename(note, titleEl, noteData) {
+                titleEl.style.display = 'none';
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.className = 'note-title-input';
+                input.value = noteData.title;
+                
+                // Insert after the title span
+                titleEl.after(input);
+                input.focus();
+                input.select();
+                
+                const saveRename = () => {
+                    noteData.title = input.value.trim() || 'Untitled';
+                    titleEl.textContent = noteData.title;
+                    const header = note.querySelector('.note-header');
+                    if (header.contains(input)) {
+                        header.removeChild(input);
+                    }
+                    titleEl.style.display = 'block';
+                };
+                
+                input.addEventListener('blur', saveRename);
+                input.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') input.blur();
+                    if (e.key === 'Escape') {
+                        input.value = noteData.title; // Revert
+                        input.blur();
+                    }
+                });
+            }
+
+            function autoResizeNote(noteEl, contentEl) {
+                if (noteEl.classList.contains('collapsed')) return;
+                contentEl.style.height = '0'; 
+                const scrollHeight = contentEl.scrollHeight;
+                const headerHeight = noteEl.querySelector('.note-header').offsetHeight;
+                const notePadding = 24; 
+                const newNoteHeight = Math.max(100, scrollHeight + headerHeight + notePadding); 
+                noteEl.style.height = `${newNoteHeight}px`;
+                contentEl.style.height = `${scrollHeight}px`; 
+            }
+
+            function updateTitleFromContent(titleEl, contentEl) {
+                const titleText = titleEl.textContent.trim();
+                const note = titleEl.closest('.note');
+                if (!note) return;
+                
+                const canvas = getCurrentCanvas();
+                if (!canvas) return;
+
+                const noteData = canvas.notes.find(n => n.id === note.dataset.id);
+
+                if (titleText === 'New Note' || titleText === '') {
+                    const contentText = contentEl.value.trim();
+                    if (contentText.length > 0) {
+                        titleEl.textContent = contentText.substring(0, 15) + (contentText.length > 15 ? '...' : '');
+                    } else {
+                        titleEl.textContent = 'New Note';
+                    }
+                    if(noteData) noteData.title = titleEl.textContent; // Save to data
+                }
+            }
+            
+            // --- 12. Initial Load ---
+            
+            newTabBtn.addEventListener('click', addNewCanvas);
+            
+            updateCanvasSize();
+            addNewCanvas(); // Start with one canvas
+            
+            window.addEventListener('resize', () => {
+                updateCanvasSize();
+                const canvas = getCurrentCanvas();
+                if (canvas) {
+                    viewport.style.backgroundPosition = `${canvas.panX}px ${canvas.panY}px`;
+                }
+            });
+        });
     </script>
 </body>
 </html>
